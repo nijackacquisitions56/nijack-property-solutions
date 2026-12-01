@@ -130,6 +130,7 @@ const SmsTerms = () => {
 
         <div style={{ textAlign: 'center', marginTop: 32, display: 'flex', justifyContent: 'center', gap: 24, flexWrap: 'wrap' }}>
           <Link to="/privacy-policy" style={{ color: '#8B0000', fontWeight: 900, textDecoration: 'underline', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>Privacy Policy</Link>
+          <Link to="/terms-of-service" style={{ color: '#8B0000', fontWeight: 900, textDecoration: 'underline', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>Terms of Service</Link>
           <Link to="/" style={{ color: '#8B0000', fontWeight: 900, textDecoration: 'underline', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1 }}>Back to Home</Link>
         </div>
         <p style={{ color: '#aaa', fontSize: 12, textAlign: 'center', marginTop: 20, fontStyle: 'italic' }}>© {new Date().getFullYear()} Tekton Property Solutions LLC. All rights reserved.</p>

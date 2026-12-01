@@ -36,7 +36,7 @@ const TermsOfService = () => {
 
             <section>
               <h2 style={{ color: '#8B0000', fontWeight: 900, textTransform: 'uppercase', fontSize: 16, letterSpacing: 1, marginBottom: 10 }}>1. Who We Are</h2>
-              <p style={{ margin: 0 }}>Tekton Property Solutions LLC is a real estate solutions company based in Ohio. We help property owners explore options for selling residential and other real estate directly, often in as-is condition. We are not licensed real estate agents. We operate in Ohio.</p>
+              <p style={{ margin: 0 }}>These Terms of Service are an agreement between you and Tekton Property Solutions LLC, a real estate solutions company based in Ohio. We are not licensed real estate agents or brokers.</p>
               <p style={{ margin: '10px 0 0', wordBreak: 'break-word' }}>
                 <strong>Business Address:</strong> 6545 Market Ave N, Ste 100, Canton, OH 44721<br />
                 <strong>Email:</strong> <a href="mailto:nicole@tektonpropertysolutions.com" style={{ color: '#8B0000', textDecoration: 'underline' }}>Email Nicole</a>
@@ -67,11 +67,7 @@ const TermsOfService = () => {
 
             <section>
               <h2 style={{ color: '#8B0000', fontWeight: 900, textTransform: 'uppercase', fontSize: 16, letterSpacing: 1, marginBottom: 10 }}>4. Ohio Wholesaler Disclosure</h2>
-              <p style={{ margin: 0 }}>In compliance with <strong>Ohio Revised Code § 5301.95 (Ohio SB 155)</strong>, Tekton Property Solutions LLC discloses that we are real estate wholesalers — not licensed real estate agents or brokers — acting on our own behalf.</p>
-              <p style={{ margin: '10px 0 0' }}>We may enter into purchase agreements at below-market value and assign those contracts to third-party buyers for a profit. A written Wholesaler Disclosure Statement will be provided to you and must be signed before any contract is binding.</p>
-              <div style={{ background: '#f8f6f2', padding: '16px 20px', borderRadius: 10, borderLeft: '5px solid #C9A84C', marginTop: 12, fontSize: 14, fontStyle: 'italic' }}>
-                You have the right to seek independent legal or professional advice before signing any agreement. There is no obligation to sell.
-              </div>
+              <p style={{ margin: 0 }}>Tekton Property Solutions LLC is a real estate wholesaler — not a licensed real estate agent or broker. Under <strong>Ohio Revised Code § 5301.95</strong>, every seller receives a written Wholesaler Disclosure Statement that must be signed before any contract is binding. The full disclosure is in our <Link to="/privacy-policy" style={{ color: '#8B0000', textDecoration: 'underline' }}>Privacy Policy</Link>.</p>
             </section>
 
             <div style={{ borderTop: '1px solid #e8e0d0' }} />
