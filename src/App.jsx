@@ -3,22 +3,7 @@ import { Link } from 'react-router-dom';
 
 const App = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
-  const [formOpen, setFormOpen] = useState(false);
-  useEffect(() => {
-    if (!formOpen) return;
-    const onKey = (e) => { if (e.key === 'Escape') setFormOpen(false); };
-    document.addEventListener('keydown', onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; };
-  }, [formOpen]);
   const [openFaq, setOpenFaq] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [submitStatus, setSubmitStatus] = useState('idle'); // idle | submitting | error
-  const [formData, setFormData] = useState({
-    fullName: '', phone: '', email: '', propertyAddress: '',
-    smsConsentTransactional: false,
-  });
 
   const faqs = [
     { q: 'DO I NEED TO MAKE REPAIRS?', a: 'No. We review houses in as-is condition, so there is no need to clean, fix, or update the property before reaching out.' },
@@ -34,22 +19,6 @@ const App = () => {
 
 
 
-  const isCompleteAddress = (addr) => {
-    if (!addr || addr.trim().length < 10) return false;
-    const hasStreetNumber = /\d/.test(addr);
-    const hasZip = /\d{5}/.test(addr);
-    const hasState = /\b[A-Za-z]{2}\b/.test(addr);
-    const wordCount = addr.trim().split(/\s+/).length;
-    return hasStreetNumber && wordCount >= 3 && (hasZip || hasState);
-  };
-
-  const isValidEmail = (email) => {
-    const val = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(val)) return false;
-    const validTLDs = ['com','net','org','edu','gov','mil','int','io','co','us','biz','info','mobi','name','pro','aero','coop','museum','travel','jobs','tel','cat','post','xxx','app','dev','ai','tech','online','site','website','store','shop','blog','news','media','agency','cloud','digital','email','finance','group','health','home','house','live','local','plus','real','realty','solutions','services','support','systems','team','today','top','work','world','zone','in','uk','ca','au','de','fr','es','it','nl','br','mx','jp','cn','ru','kr','se','no','dk','fi','pl','pt','nz','za','sg','hk','ae','sa','il','ng','gh','ke','tz','ug'];
-    const tld = val.split('.').pop();
-    return validTLDs.includes(tld);
-  };
 
 
 
@@ -130,7 +99,7 @@ const App = () => {
               <div className="line-relief">RELIEF THAT DELIVERS.</div>
             </div>
           </div>
-          <a href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }} className="cta-btn"><span className="cta-btn-full">Get My Property Review</span><span className="cta-btn-short">Start Here</span></a>
+          <a href="#contact" className="cta-btn"><span className="cta-btn-full">Start Here</span><span className="cta-btn-short">Start Here</span></a>
         </div>
       </nav>
 
@@ -161,7 +130,7 @@ const App = () => {
          <p className="hero-benefits" style={{ fontSize: 19, fontWeight: 600, maxWidth: 680, margin: '0 auto 28px', lineHeight: 1.6, textTransform: 'uppercase', letterSpacing: 1 }}>No Repairs • No Agent Commissions • No Obligation</p>
           <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginBottom: 4 }}>
             
-            <a href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }} style={{ background: '#C9A84C', color: '#0d0d0d', padding: '14px 32px', borderRadius: 999, fontWeight: 900, fontSize: 15, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2 }}>Get My Property Review</a>
+            <a href="#contact" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '14px 32px', borderRadius: 999, fontWeight: 900, fontSize: 15, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2 }}>Get My Property Review</a>
           </div>
           </div>
       </section>
@@ -264,7 +233,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 32 }}>
             <a
-              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
+              href="#contact"
               style={{
                 display: 'inline-block',
                 background: '#8B0000',
@@ -285,144 +254,6 @@ const App = () => {
         </div>
       </section>
 
-      {/* 6. PROPERTY REVIEW FORM - pop-up only: not on the page until a Start Here / Get My Property Review button is clicked */}
-      {formOpen && (
-      <div onClick={(e) => { if (e.target === e.currentTarget) setFormOpen(false); }} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 100, overflowY: 'auto', padding: '24px 16px', boxSizing: 'border-box' }}>
-        <div id="property-form" style={{ maxWidth: 860, margin: '0 auto', position: 'relative' }}>
-          <div style={{ background: '#fff', borderRadius: 32, boxShadow: '0 8px 48px rgba(10,22,40,0.14)', border: '1px solid #e8e0d0', overflow: 'hidden', position: 'relative' }}>
-            <button type="button" aria-label="Close form" onClick={() => setFormOpen(false)} style={{ position: 'absolute', top: 12, right: 14, zIndex: 2, background: 'transparent', border: 'none', fontSize: 30, lineHeight: 1, fontWeight: 900, color: '#0d0d0d', cursor: 'pointer', padding: 4 }}>×</button>
-            <div style={{ background: '#C9A84C', padding: '32px 24px', textAlign: 'center' }}>
-              <h2 style={{ color: '#0d0d0d', fontWeight: 900, textTransform: 'uppercase', fontSize: 'clamp(18px,4vw,26px)', letterSpacing: 2, margin: '0 0 8px' }}>Start Your Property Review</h2>
-              <p style={{ color: '#0d0d0d', fontWeight: 700, fontSize: 14, margin: 0 }}>
-                {submitStatus === 'success' ? "We'll begin reviewing your information shortly." : 'Most sellers finish in about 5-7 minutes.'}
-              </p>
-            </div>
-
-
-            <form action="https://formspree.io/f/xeaqzler" method="POST">
-<input type="hidden" name="_subject" value="New Property Inquiry — Tekton Property Solutions" />
-{/* CONTACT INFORMATION */}
-<input type="hidden" name="Full Name" value={formData.fullName} />
-<input type="hidden" name="Phone Number" value={formData.phone || 'Not provided'} />
-<input type="hidden" name="Email Address" value={formData.email} />
-<input type="hidden" name="Property Address" value={formData.propertyAddress} />
-
-
-<input type="hidden" name="SMS Consent" value={formData.smsConsentTransactional ? 'Yes — consented to transactional SMS' : 'No'} />
-
-              {submitStatus === 'success' ? (
-                <div style={{ padding: '30px 28px 44px', textAlign: 'center' }}>
-                  <div style={{ width: 76, height: 76, borderRadius: '50%', background: '#C9A84C', color: '#0d0d0d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 38, fontWeight: 900, margin: '0 auto 22px' }}>✓</div>
-                  <h3 style={{ color: '#0d0d0d', fontSize: 'clamp(26px,5vw,38px)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 14px' }}>Thank You!</h3>
-                  <p style={{ color: '#444', fontSize: 17, lineHeight: 1.7, fontWeight: 700, maxWidth: 620, margin: '0 auto 12px' }}>
-                    We've received your property review request.
-                  </p>
-                  <p style={{ color: '#666', fontSize: 15, lineHeight: 1.7, maxWidth: 620, margin: '0 auto 24px' }}>
-                    We'll carefully review the information you submitted and prepare a preliminary property review. You'll receive a confirmation email shortly, and we'll follow up using your preferred contact method if we need any additional information.
-                  </p>
-                  <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 14, padding: '16px 18px', maxWidth: 560, margin: '0 auto' }}>
-                    <p style={{ color: '#555', fontSize: 13, lineHeight: 1.6, fontWeight: 700, margin: 0 }}>
-                      Have photos or additional information you'd like us to consider? Simply reply to your confirmation email and we'll include it as part of your property review.
-                    </p>
-                  </div>
-                  <p style={{ color: '#777', fontSize: 13, lineHeight: 1.7, maxWidth: 620, margin: '20px auto 0', fontWeight: 600 }}>
-                    There is no obligation to accept an offer. Our goal is simply to provide an honest property review and help you understand your options.
-                  </p>
-                </div>
-              ) : (
-                <div style={{ padding: '40px' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                    <p style={{ color: '#555', fontSize: 14, textAlign: 'center', margin: '0 0 8px', fontWeight: 600 }}>No obligation. No pressure. Just explore your options.</p>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                      <input type="text" required placeholder="FULL NAME" className="form-input" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                      <input type="tel" placeholder="PHONE NUMBER (OPTIONAL)" className="form-input" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                    </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                      <input type="email" required placeholder="EMAIL ADDRESS" className="form-input" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                      <input type="text" required placeholder="FULL ADDRESS" className="form-input" value={formData.propertyAddress} onChange={(e) => setFormData({ ...formData, propertyAddress: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                    </div>
-                    {/* SMS CONSENT */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '16px 20px', marginTop: 4 }}>
-                      <p style={{ fontSize: 12, fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 12px' }}>Text Message Consent</p>
-
-                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: 'pointer', marginBottom: 12 }}>
-                        <input
-                          type="checkbox"
-                          checked={formData.smsConsentTransactional}
-                          onChange={(e) => setFormData({ ...formData, smsConsentTransactional: e.target.checked })}
-                          style={{ marginTop: 3, width: 18, height: 18, accentColor: '#8B0000', flexShrink: 0 }}
-                        />
-                        <span style={{ fontSize: 13, color: '#555', lineHeight: 1.6, fontWeight: 600 }}>
-                          I agree to receive text messages from Tekton Property Solutions LLC regarding my property inquiry, offer, appointment scheduling, and transaction updates. Message frequency varies. Message &amp; data rates may apply. Reply <strong>STOP</strong> to opt out or <strong>HELP</strong> for assistance. Consent is not a condition of any purchase or sale.
-                        </span>
-                      </label>
-
-                      <p style={{ fontSize: 11, color: '#666', margin: '8px 0 4px', fontStyle: 'italic', fontWeight: 600 }}>
-                        Text message consent is optional. If you do not consent to text messages, we may contact you by email or phone.
-                      </p>
-
-                      <p style={{ fontSize: 11, color: '#888', margin: '4px 0 0', textAlign: 'center' }}>
-                        <Link to="/privacy-policy" style={{ color: '#8B0000', textDecoration: 'underline', fontWeight: 700 }}>Privacy Policy</Link>
-                        {' | '}
-                        <Link to="/sms-terms" style={{ color: '#8B0000', textDecoration: 'underline', fontWeight: 700 }}>SMS Terms &amp; Conditions</Link>
-                      </p>
-                    </div>
-
-                    {/* Inline validation error */}
-                    {errors.step1 && (
-                      <div style={{ background: '#fff0f0', border: '2px solid #8B0000', borderRadius: 10, padding: '12px 16px', textAlign: 'center' }}>
-                        <p style={{ color: '#8B0000', fontWeight: 900, fontSize: 14, margin: 0 }}>{errors.step1}</p>
-                      </div>
-                    )}
-
-                    <button type="button" onClick={async () => {
-                      if (!formData.fullName || !formData.email || !formData.propertyAddress) {
-                        setErrors({ step1: 'Please fill out your name, email, and property address before submitting.' });
-                        return;
-                      }
-                      if (!isCompleteAddress(formData.propertyAddress)) {
-                        setErrors({ step1: 'Please enter a complete property address including street number, city, state, and zip code. Example: 1234 Main St, Columbus, OH 43215' });
-                        return;
-                      }
-                      if (!isValidEmail(formData.email)) {
-                        setErrors({ step1: 'Please enter a valid email address. Example: name@email.com' });
-                        return;
-                      }
-                      setErrors({});
-                      setSubmitStatus('submitting');
-                      const form = document.querySelector('form');
-                      const data = new FormData(form);
-                      try {
-                        const response = await fetch(form.action, {
-                          method: 'POST',
-                          body: data,
-                          headers: { 'Accept': 'application/json' }
-                        });
-                        if (response.ok) {
-                          setSubmitStatus('success');
-                          setErrors({});
-                          setTimeout(() => {
-                            document.getElementById('property-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                          }, 50);
-                        } else {
-                          setSubmitStatus('error');
-                          setErrors({ step1: 'There was a problem submitting your request. Please try again.' });
-                        }
-                      } catch (err) {
-                        setSubmitStatus('error');
-                        setErrors({ step1: 'There was a problem submitting your request. Please try again.' });
-                      }
-                    }} disabled={submitStatus === 'submitting'} className='submit-btn' style={{ width: '100%', background: submitStatus === 'submitting' ? '#aaa' : '#8B0000', color: '#fff', padding: '18px', borderRadius: 999, fontWeight: 900, fontSize: 18, border: 'none', cursor: submitStatus === 'submitting' ? 'not-allowed' : 'pointer', textTransform: 'uppercase', letterSpacing: 1 }}>
-                      {submitStatus === 'submitting' ? 'Submitting...' : 'Submit My Property →'}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </form>
-          </div>
-        </div>
-      </div>
-      )}
 
       {/* HOW IT WORKS */}
       <section style={{ padding: '60px 20px', background: '#0d0d0d', textAlign: 'center' }}>
@@ -441,7 +272,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 34 }}>
             <a
-              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
+              href="#contact"
               style={{
                 display: 'inline-block',
                 background: '#C9A84C',
@@ -480,7 +311,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 32 }}>
             <a
-              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
+              href="#contact"
               style={{
                 display: 'inline-block',
                 background: '#8B0000',
@@ -527,7 +358,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 32 }}>
             <a
-              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
+              href="#contact"
               style={{
                 display: 'inline-block',
                 background: '#8B0000',
@@ -554,12 +385,12 @@ const App = () => {
           <p style={{ color: '#C9A84C', fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', fontSize: 13, marginBottom: 16 }}>READY TO MOVE FORWARD?</p>
           <h2 style={{ fontWeight: 900, textTransform: 'uppercase', fontSize: 'clamp(28px,6vw,64px)', lineHeight: 1.1, marginBottom: 24, letterSpacing: -1 }}>Start With Your<br />Property Details</h2>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.85)', marginBottom: 32, fontWeight: 600 }}>No obligation. No pressure. Just see what your options look like.</p>
-          <a href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }} className="cta-section-btn" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '20px 48px', borderRadius: 999, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 3, fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>Get My Property Review</a>
+          <a href="#contact" className="cta-section-btn" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '20px 48px', borderRadius: 999, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 3, fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>Get My Property Review</a>
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer style={{ background: '#fff', padding: '48px 20px', borderTop: '6px solid #0d0d0d', textAlign: 'center' }}>
+      <footer id="contact" style={{ background: '#fff', padding: '48px 20px', borderTop: '6px solid #0d0d0d', textAlign: 'center' }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
           <img src="/New TPS Business LOG 7_30_26.png" alt="Tekton Emblem" style={{ height: 60, width: 'auto', objectFit: 'contain', marginBottom: 16 }} onError={e => e.target.style.display = 'none'} />
           <p
