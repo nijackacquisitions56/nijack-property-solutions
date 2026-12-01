@@ -3,6 +3,15 @@ import { Link } from 'react-router-dom';
 
 const App = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
+  const [formOpen, setFormOpen] = useState(false);
+  useEffect(() => {
+    if (!formOpen) return;
+    const onKey = (e) => { if (e.key === 'Escape') setFormOpen(false); };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; };
+  }, [formOpen]);
   const [openFaq, setOpenFaq] = useState(null);
   const [errors, setErrors] = useState({});
   const [submitStatus, setSubmitStatus] = useState('idle'); // idle | submitting | error
@@ -121,7 +130,7 @@ const App = () => {
               <div className="line-relief">RELIEF THAT DELIVERS.</div>
             </div>
           </div>
-          <a href="#property-form" className="cta-btn"><span className="cta-btn-full">Get My Property Review</span><span className="cta-btn-short">Start Here</span></a>
+          <a href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }} className="cta-btn"><span className="cta-btn-full">Get My Property Review</span><span className="cta-btn-short">Start Here</span></a>
         </div>
       </nav>
 
@@ -152,7 +161,7 @@ const App = () => {
          <p className="hero-benefits" style={{ fontSize: 19, fontWeight: 600, maxWidth: 680, margin: '0 auto 28px', lineHeight: 1.6, textTransform: 'uppercase', letterSpacing: 1 }}>No Repairs • No Agent Commissions • No Obligation</p>
           <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginBottom: 4 }}>
             
-            <a href="#property-form" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '14px 32px', borderRadius: 999, fontWeight: 900, fontSize: 15, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2 }}>Get My Property Review</a>
+            <a href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }} style={{ background: '#C9A84C', color: '#0d0d0d', padding: '14px 32px', borderRadius: 999, fontWeight: 900, fontSize: 15, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2 }}>Get My Property Review</a>
           </div>
           </div>
       </section>
@@ -255,7 +264,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 32 }}>
             <a
-              href="#property-form"
+              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
               style={{
                 display: 'inline-block',
                 background: '#8B0000',
@@ -276,10 +285,12 @@ const App = () => {
         </div>
       </section>
 
-      {/* 6. 2-STEP FORM */}
-      <section className="form-section" style={{ padding: '80px 20px 60px' }}>
-        <div id="property-form" style={{ maxWidth: 860, margin: '0 auto', scrollMarginTop: 110 }}>
-          <div style={{ background: '#fff', borderRadius: 32, boxShadow: '0 8px 48px rgba(10,22,40,0.14)', border: '1px solid #e8e0d0', overflow: 'hidden' }}>
+      {/* 6. PROPERTY REVIEW FORM - pop-up only: not on the page until a Start Here / Get My Property Review button is clicked */}
+      {formOpen && (
+      <div onClick={(e) => { if (e.target === e.currentTarget) setFormOpen(false); }} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 100, overflowY: 'auto', padding: '24px 16px', boxSizing: 'border-box' }}>
+        <div id="property-form" style={{ maxWidth: 860, margin: '0 auto', position: 'relative' }}>
+          <div style={{ background: '#fff', borderRadius: 32, boxShadow: '0 8px 48px rgba(10,22,40,0.14)', border: '1px solid #e8e0d0', overflow: 'hidden', position: 'relative' }}>
+            <button type="button" aria-label="Close form" onClick={() => setFormOpen(false)} style={{ position: 'absolute', top: 12, right: 14, zIndex: 2, background: 'transparent', border: 'none', fontSize: 30, lineHeight: 1, fontWeight: 900, color: '#0d0d0d', cursor: 'pointer', padding: 4 }}>×</button>
             <div style={{ background: '#C9A84C', padding: '32px 24px', textAlign: 'center' }}>
               <h2 style={{ color: '#0d0d0d', fontWeight: 900, textTransform: 'uppercase', fontSize: 'clamp(18px,4vw,26px)', letterSpacing: 2, margin: '0 0 8px' }}>Start Your Property Review</h2>
               <p style={{ color: '#0d0d0d', fontWeight: 700, fontSize: 14, margin: 0 }}>
@@ -410,7 +421,8 @@ const App = () => {
             </form>
           </div>
         </div>
-      </section>
+      </div>
+      )}
 
       {/* HOW IT WORKS */}
       <section style={{ padding: '60px 20px', background: '#0d0d0d', textAlign: 'center' }}>
@@ -429,7 +441,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 34 }}>
             <a
-              href="#property-form"
+              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
               style={{
                 display: 'inline-block',
                 background: '#C9A84C',
@@ -468,7 +480,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 32 }}>
             <a
-              href="#property-form"
+              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
               style={{
                 display: 'inline-block',
                 background: '#8B0000',
@@ -515,7 +527,7 @@ const App = () => {
 
           <div style={{ textAlign: 'center', marginTop: 32 }}>
             <a
-              href="#property-form"
+              href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }}
               style={{
                 display: 'inline-block',
                 background: '#8B0000',
@@ -542,7 +554,7 @@ const App = () => {
           <p style={{ color: '#C9A84C', fontWeight: 700, letterSpacing: 4, textTransform: 'uppercase', fontSize: 13, marginBottom: 16 }}>READY TO MOVE FORWARD?</p>
           <h2 style={{ fontWeight: 900, textTransform: 'uppercase', fontSize: 'clamp(28px,6vw,64px)', lineHeight: 1.1, marginBottom: 24, letterSpacing: -1 }}>Start With Your<br />Property Details</h2>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.85)', marginBottom: 32, fontWeight: 600 }}>No obligation. No pressure. Just see what your options look like.</p>
-          <a href="#property-form" className="cta-section-btn" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '20px 48px', borderRadius: 999, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 3, fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>Get My Property Review</a>
+          <a href="#property-form" onClick={(e) => { e.preventDefault(); setFormOpen(true); }} className="cta-section-btn" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '20px 48px', borderRadius: 999, fontWeight: 900, textTransform: 'uppercase', letterSpacing: 3, fontSize: 18, textDecoration: 'none', display: 'inline-block' }}>Get My Property Review</a>
         </div>
       </section>
 
