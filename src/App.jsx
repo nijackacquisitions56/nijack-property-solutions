@@ -34,14 +34,14 @@ const App = () => {
       {/* 1. NAV */}
       <nav style={{ background: '#ffffff', borderBottom: '4px solid #C9A84C', position: 'sticky', top: 0, zIndex: 50 }}>
         <style>{`
-          .nav-container { max-width: 1400px; margin: 0 auto; padding: 12px 4px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+          .nav-container { max-width: 1400px; margin: 0 auto; padding: 6px 4px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
           .brand-group { display: flex; align-items: center; gap: 4px; transform: translate(-30px, 8px); }
-          .logo-img { height: 108px; width: auto; object-fit: contain; transform: scale(1.12); transform-origin: center; margin-right: -30px; flex-shrink: 0; }
+          .logo-img { height: 74px; width: auto; object-fit: contain; transform: scale(1.12); transform-origin: center; margin-right: -30px; flex-shrink: 0; }
           .logo-text-wrapper { display: flex; flex-direction: column; justify-content: center; }
-          .line-tekton { color: #8B0000; font-weight: 900; font-size: 28px; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.5px; }
+          .line-tekton { color: #8B0000; font-weight: 900; font-size: 23px; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.5px; }
           .line-solutions { color: #143A9B; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 800; line-height: 1.1; margin: 4px 0 2px; }
           .line-relief { color: #A38430; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; line-height: 1.0; font-style: italic; }
-          .cta-btn { background: #8B0000; color: #fff; padding: 14px 28px; border-radius: 999px; font-weight: 900; font-size: 15px; text-decoration: none; border: 2px solid #C9A84C; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+          .cta-btn { background: #8B0000; color: #fff; padding: 11px 22px; border-radius: 999px; font-weight: 900; font-size: 14px; text-decoration: none; border: 2px solid #C9A84C; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
           .cta-btn-short { display: none; }
           .cta-btn-full { display: inline; }
 
@@ -104,7 +104,7 @@ const App = () => {
       </nav>
 
       {/* 2. HERO */}
-      <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '88px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '52px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(80,10,10,0.78) 100%)' }} />
         <div style={{ maxWidth: 900, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="hero-location-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 20 }}>
@@ -128,17 +128,11 @@ const App = () => {
             SELL YOUR PROPERTY <span style={{ color: '#C9A84C' }}>AS-IS</span><br />ON <span style={{ color: '#C9A84C' }}>YOUR</span> TIMELINE
           </h1>
          <p className="hero-benefits" style={{ fontSize: 19, fontWeight: 600, maxWidth: 680, margin: '0 auto 28px', lineHeight: 1.6, textTransform: 'uppercase', letterSpacing: 1 }}>No Repairs • No Agent Commissions • No Obligation</p>
-          {/* SECOND VIDEO — preview placement (above the hero button, arrow pointing down to it) */}
-          <div style={{ maxWidth: 480, margin: '0 auto 8px' }}>
+          {/* SECOND VIDEO — preview placement (directly above the hero button) */}
+          <div style={{ maxWidth: 480, margin: '0 auto 14px' }}>
             <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14, background: '#000', border: '3px solid #C9A84C', boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
               <source src="/tekton-video-short-v8-web.mp4" type="video/mp4" />
             </video>
-          </div>
-          <div aria-hidden="true" style={{ margin: '2px auto 14px', lineHeight: 0, display: 'flex', justifyContent: 'center' }}>
-            <svg width="54" height="40" viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 6 L27 26 L48 6" stroke="#C9A84C" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M6 20 L27 40 L48 20" stroke="#C9A84C" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" transform="translate(0,-8)" />
-            </svg>
           </div>
           <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginBottom: 4 }}>
             
