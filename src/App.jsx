@@ -103,6 +103,16 @@ const App = () => {
         </div>
       </nav>
 
+      {/* VIDEO — preview placement (video first, invitation under it) */}
+      <section style={{ background: '#0d0d0d', padding: '36px 20px 40px', textAlign: 'center', borderBottom: '8px solid #C9A84C' }}>
+        <div style={{ maxWidth: 880, margin: '0 auto' }}>
+          <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 12, background: '#000' }}>
+            <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
+          </video>
+          <p style={{ color: '#f9f7f4', fontSize: 19, fontWeight: 600, margin: '20px auto 0', lineHeight: 1.5 }}>See if one of these sounds like your situation.</p>
+        </div>
+      </section>
+
       {/* 2. HERO */}
       <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '88px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(80,10,10,0.78) 100%)' }} />
@@ -418,6 +428,12 @@ const App = () => {
           <p style={{ color: '#aaa', fontSize: 12, marginTop: 20, fontStyle: 'italic' }}>© {new Date().getFullYear()} Tekton Property Solutions LLC. All rights reserved.</p>
         </div>
       </footer>
+
+      {/* STICKY REVIEW BAR — preview placement (button follows, video does not) */}
+      <div style={{ height: 72 }} />
+      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1000, background: 'rgba(13,13,13,0.97)', borderTop: '3px solid #C9A84C', padding: '10px 16px', textAlign: 'center' }}>
+        <a href="#contact" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '12px 30px', borderRadius: 999, fontWeight: 900, fontSize: 14, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2, display: 'inline-block' }}>Get My Property Review</a>
+      </div>
 
     </div>
   );
