@@ -34,14 +34,14 @@ const App = () => {
       {/* 1. NAV */}
       <nav style={{ background: '#ffffff', borderBottom: '4px solid #C9A84C', position: 'sticky', top: 0, zIndex: 50 }}>
         <style>{`
-          .nav-container { max-width: 1400px; margin: 0 auto; padding: 6px 4px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+          .nav-container { max-width: 1400px; margin: 0 auto; padding: 12px 4px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
           .brand-group { display: flex; align-items: center; gap: 4px; transform: translate(-30px, 8px); }
-          .logo-img { height: 74px; width: auto; object-fit: contain; transform: scale(1.12); transform-origin: center; margin-right: -30px; flex-shrink: 0; }
+          .logo-img { height: 108px; width: auto; object-fit: contain; transform: scale(1.12); transform-origin: center; margin-right: -30px; flex-shrink: 0; }
           .logo-text-wrapper { display: flex; flex-direction: column; justify-content: center; }
-          .line-tekton { color: #8B0000; font-weight: 900; font-size: 23px; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.5px; }
+          .line-tekton { color: #8B0000; font-weight: 900; font-size: 28px; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.5px; }
           .line-solutions { color: #143A9B; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 800; line-height: 1.1; margin: 4px 0 2px; }
           .line-relief { color: #A38430; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; line-height: 1.0; font-style: italic; }
-          .cta-btn { background: #8B0000; color: #fff; padding: 11px 22px; border-radius: 999px; font-weight: 900; font-size: 14px; text-decoration: none; border: 2px solid #C9A84C; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+          .cta-btn { background: #8B0000; color: #fff; padding: 14px 28px; border-radius: 999px; font-weight: 900; font-size: 15px; text-decoration: none; border: 2px solid #C9A84C; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
           .cta-btn-short { display: none; }
           .cta-btn-full { display: inline; }
 
@@ -104,7 +104,7 @@ const App = () => {
       </nav>
 
       {/* 2. HERO */}
-      <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '52px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '88px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(80,10,10,0.78) 100%)' }} />
         <div style={{ maxWidth: 900, margin: '0 auto', position: 'relative', zIndex: 2 }}>
           <div className="hero-location-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 20 }}>
