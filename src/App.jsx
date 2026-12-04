@@ -47,10 +47,14 @@ const App = () => {
 
           /* Keep the primary CTA visible on shorter desktop/laptop screens. */
           @media (min-width: 769px) and (max-height: 800px) {
-            .hero-section { padding: 42px 20px 185px !important; }
-            .hero-location-row { margin-bottom: 12px !important; }
-            .hero-title { font-size: clamp(34px, 4.6vw, 52px) !important; }
-.hero-benefits { margin-bottom: 18px !important; }
+            .hero-section { padding: 10px 20px 185px !important; }
+            .nav-container { padding: 6px 4px !important; }
+            .logo-img { height: 100px !important; }
+            .hero-location-row { margin-bottom: 6px !important; }
+            .hero-title { font-size: clamp(28px, 3.8vw, 38px) !important; }
+.hero-benefits { font-size: 16px !important; line-height: 1.35 !important; margin-bottom: 8px !important; }
+            .hero-video { max-width: 300px !important; margin-bottom: 8px !important; }
+            .hero-cta-row > a { padding: 10px 26px !important; }
             .hero-cta-row { margin-bottom: 22px !important; }
             .closing-box { margin-top: 22px !important; }
           }
@@ -129,7 +133,7 @@ const App = () => {
           </h1>
          <p className="hero-benefits" style={{ fontSize: 19, fontWeight: 600, maxWidth: 680, margin: '0 auto 28px', lineHeight: 1.6, textTransform: 'uppercase', letterSpacing: 1 }}>No Repairs • No Agent Commissions • No Obligation</p>
           {/* SECOND VIDEO — preview placement (directly above the hero button) */}
-          <div style={{ maxWidth: 480, margin: '0 auto 14px' }}>
+          <div className="hero-video" style={{ maxWidth: 480, margin: '0 auto 14px' }}>
             <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14, background: '#000', border: '3px solid #C9A84C', boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
               <source src="/tekton-video-short-v8-web.mp4" type="video/mp4" />
             </video>
