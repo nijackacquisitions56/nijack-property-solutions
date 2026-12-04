@@ -103,13 +103,21 @@ const App = () => {
         </div>
       </nav>
 
-      {/* VIDEO — preview placement (video first, invitation under it) */}
-      <section style={{ background: '#0d0d0d', padding: '36px 20px 40px', textAlign: 'center', borderBottom: '8px solid #C9A84C' }}>
-        <div style={{ maxWidth: 880, margin: '0 auto' }}>
-          <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 12, background: '#000' }}>
-            <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
-          </video>
-          <p style={{ color: '#f9f7f4', fontSize: 19, fontWeight: 600, margin: '20px auto 0', lineHeight: 1.5 }}>See if one of these sounds like your situation.</p>
+      {/* VIDEO — preview placement (question above, smaller video right) */}
+      <section style={{ background: '#0d0d0d', padding: '40px 20px 44px', borderBottom: '8px solid #C9A84C' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <h2 style={{ color: '#C9A84C', fontSize: 'clamp(26px, 4vw, 40px)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 24px', textAlign: 'left' }}>Is this you?</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
+            <div style={{ flex: '1 1 320px', textAlign: 'left' }}>
+              <p style={{ color: '#f9f7f4', fontSize: 21, fontWeight: 700, lineHeight: 1.5, margin: '0 0 14px' }}>Whatever your situation, we may be able to help.</p>
+              <p style={{ color: 'rgba(249,247,244,0.75)', fontSize: 16, lineHeight: 1.7, margin: 0 }}>Repairs you can&rsquo;t afford &bull; Facing foreclosure &bull; Inherited a house &bull; Tired landlord &bull; Relocating</p>
+            </div>
+            <div style={{ flex: '1 1 380px', maxWidth: 560 }}>
+              <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 12, background: '#000' }}>
+                <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
         </div>
       </section>
 
