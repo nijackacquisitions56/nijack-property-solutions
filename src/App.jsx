@@ -103,28 +103,25 @@ const App = () => {
         </div>
       </nav>
 
-      {/* VIDEO — preview placement (question above, smaller video right) */}
-      <section style={{ background: '#0d0d0d', padding: '40px 20px 44px', borderBottom: '8px solid #C9A84C' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <h2 style={{ color: '#C9A84C', fontSize: 'clamp(26px, 4vw, 40px)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 24px', textAlign: 'left' }}>Is this you?</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
-            <div style={{ flex: '1 1 320px', textAlign: 'left' }}>
-              <p style={{ color: '#f9f7f4', fontSize: 21, fontWeight: 700, lineHeight: 1.5, margin: '0 0 14px' }}>Whatever your situation, we may be able to help.</p>
-              <p style={{ color: 'rgba(249,247,244,0.75)', fontSize: 16, lineHeight: 1.7, margin: 0 }}>Repairs you can&rsquo;t afford &bull; Facing foreclosure &bull; Inherited a house &bull; Tired landlord &bull; Relocating</p>
-            </div>
-            <div style={{ flex: '1 1 380px', maxWidth: 560 }}>
-              <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 12, background: '#000' }}>
-                <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
-              </video>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 2. HERO */}
       <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '88px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(80,10,10,0.78) 100%)' }} />
         <div style={{ maxWidth: 900, margin: '0 auto', position: 'relative', zIndex: 2 }}>
+          {/* VIDEO — preview placement (inside hero, floating over the background, question above) */}
+          <div style={{ maxWidth: 1100, margin: '0 auto 40px', textAlign: 'left' }}>
+            <h2 style={{ color: '#C9A84C', fontSize: 'clamp(26px, 4vw, 40px)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 24px' }}>Is this you?</h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
+              <div style={{ flex: '1 1 300px' }}>
+                <p style={{ color: '#f9f7f4', fontSize: 21, fontWeight: 700, lineHeight: 1.5, margin: '0 0 14px' }}>Whatever your situation, we may be able to help.</p>
+                <p style={{ color: 'rgba(249,247,244,0.85)', fontSize: 16, lineHeight: 1.7, margin: 0 }}>Repairs you can&rsquo;t afford &bull; Facing foreclosure &bull; Inherited a house &bull; Tired landlord &bull; Relocating</p>
+              </div>
+              <div style={{ flex: '1 1 360px', maxWidth: 540 }}>
+                <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14, background: '#000', border: '3px solid #C9A84C', boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
+                  <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
+                </video>
+              </div>
+            </div>
+          </div>
           <div className="hero-location-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 20 }}>
             <div style={{ height: 1, width: 60, background: '#C9A84C', opacity: 0.7 }} />
           <p
