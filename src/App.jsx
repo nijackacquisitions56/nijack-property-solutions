@@ -35,8 +35,8 @@ const App = () => {
       <nav style={{ background: '#ffffff', borderBottom: '4px solid #C9A84C', position: 'sticky', top: 0, zIndex: 50 }}>
         <style>{`
           .nav-container { max-width: 1400px; margin: 0 auto; padding: 12px 4px; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
-          .brand-group { display: flex; align-items: center; gap: 4px; transform: translate(-30px, 8px); }
-          .logo-img { height: 108px; width: auto; object-fit: contain; transform: scale(1.12); transform-origin: center; margin-right: -30px; flex-shrink: 0; }
+          .brand-group { display: flex; align-items: center; gap: 6px; transform: translate(-16px, 8px); }
+          .logo-img { height: 108px; width: auto; object-fit: contain; transform: scale(1.12); transform-origin: center; margin-right: -18px; flex-shrink: 0; }
           .logo-text-wrapper { display: flex; flex-direction: column; justify-content: center; }
           .line-tekton { color: #8B0000; font-weight: 900; font-size: 28px; text-transform: uppercase; line-height: 0.95; letter-spacing: 0.5px; }
           .line-solutions { color: #143A9B; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 800; line-height: 1.1; margin: 4px 0 2px; }
@@ -47,13 +47,13 @@ const App = () => {
 
           /* Keep the primary CTA visible on shorter desktop/laptop screens. */
           @media (min-width: 769px) and (max-height: 800px) {
-            .hero-section { padding: 6px 20px 185px !important; }
+            .hero-section { padding: 4px 20px 185px !important; }
             .nav-container { padding: 4px 4px !important; }
-            .logo-img { height: 84px !important; }
+            .logo-img { height: 76px !important; }
             .hero-location-row { margin-bottom: 6px !important; }
-            .hero-title { font-size: clamp(28px, 3.6vw, 36px) !important; }
-.hero-benefits { font-size: 16px !important; line-height: 1.35 !important; margin-bottom: 8px !important; }
-            .hero-video { max-width: 360px !important; margin-bottom: 8px !important; }
+            .hero-title { font-size: clamp(28px, 3.5vw, 34px) !important; }
+.hero-benefits { font-size: 16px !important; line-height: 1.35 !important; margin-bottom: 6px !important; }
+            .hero-video { max-width: 392px !important; margin-bottom: 8px !important; }
             .hero-cta-row > a { padding: 10px 26px !important; }
             .hero-cta-row { margin-bottom: 22px !important; }
             .closing-box { margin-top: 22px !important; }
