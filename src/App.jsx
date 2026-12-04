@@ -143,7 +143,7 @@ const App = () => {
               <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
             </video>
           </div>
-          <div aria-hidden="true" style={{ margin: '2px auto 14px', lineHeight: 0 }}>
+          <div aria-hidden="true" style={{ margin: '2px auto 14px', lineHeight: 0, display: 'flex', justifyContent: 'center' }}>
             <svg width="54" height="40" viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 6 L27 26 L48 6" stroke="#C9A84C" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M6 20 L27 40 L48 20" stroke="#C9A84C" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" transform="translate(0,-8)" />
