@@ -354,10 +354,7 @@ const App = () => {
               <p style={{ margin: 0 }}>Your information is collected solely to review your property and discuss possible options. We do not sell your personal information to third parties.</p>
               <div style={{ background: '#fff', border: '1px solid #e0d8c8', borderRadius: 12, padding: '20px 24px', marginTop: 8 }}>
                 <p style={{ margin: '0 0 10px', fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1 }}>SMS &amp; Text Message Policy</p>
-                <p style={{ margin: '0 0 10px' }}>By providing your phone number and checking the SMS consent box on our contact form, you agree to receive text messages from Tekton Property Solutions LLC regarding your property inquiry.</p>
-                <p style={{ margin: '0 0 10px' }}><strong>Message frequency may vary.</strong> Message and data rates may apply.</p>
-                <p style={{ margin: '0 0 10px' }}>Text <strong>STOP</strong> to unsubscribe at any time. Text <strong>HELP</strong> for help.</p>
-                <p style={{ margin: 0 }}>SMS consent is never required as a condition of any purchase, sale, or service. Mobile phone numbers and SMS consent information will not be sold, rented, shared, or transferred to third parties or affiliates for marketing or promotional purposes.</p>
+                <p style={{ margin: 0 }}>By providing your phone number and checking the SMS consent box on our contact form, you agree to receive texts from Tekton Property Solutions LLC about your property inquiry. <strong>Message frequency may vary;</strong> message and data rates may apply. Text <strong>STOP</strong> to unsubscribe, <strong>HELP</strong> for help. Consent is never a condition of purchase, sale, or service, and your number and consent information will not be sold, rented, shared, or transferred to third parties or affiliates for marketing or promotional purposes.</p>
               </div>
               <p style={{ margin: 0, overflowWrap: 'break-word', wordBreak: 'break-word' }}>
                 <strong>Business Address:</strong> 6545 Market Ave N, Ste 100, Canton, OH 44721<br />
