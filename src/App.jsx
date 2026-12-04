@@ -135,7 +135,7 @@ const App = () => {
           {/* SECOND VIDEO — preview placement (directly above the hero button) */}
           <div className="hero-video" style={{ maxWidth: 480, margin: '0 auto 14px' }}>
             <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14, background: '#000', border: '3px solid #C9A84C', boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
-              <source src="/tekton-video-short-v8-web.mp4" type="video/mp4" />
+              <source src="/tekton-video-short-v9-web.mp4" type="video/mp4" />
             </video>
           </div>
           <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginBottom: 4 }}>
