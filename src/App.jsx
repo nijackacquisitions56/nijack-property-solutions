@@ -137,6 +137,18 @@ const App = () => {
             SELL YOUR PROPERTY <span style={{ color: '#C9A84C' }}>AS-IS</span><br />ON <span style={{ color: '#C9A84C' }}>YOUR</span> TIMELINE
           </h1>
          <p className="hero-benefits" style={{ fontSize: 19, fontWeight: 600, maxWidth: 680, margin: '0 auto 28px', lineHeight: 1.6, textTransform: 'uppercase', letterSpacing: 1 }}>No Repairs • No Agent Commissions • No Obligation</p>
+          {/* SECOND VIDEO — preview placement (above the hero button, arrow pointing down to it) */}
+          <div style={{ maxWidth: 480, margin: '0 auto 8px' }}>
+            <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14, background: '#000', border: '3px solid #C9A84C', boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
+              <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div aria-hidden="true" style={{ margin: '2px auto 14px', lineHeight: 0 }}>
+            <svg width="54" height="40" viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 6 L27 26 L48 6" stroke="#C9A84C" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6 20 L27 40 L48 20" stroke="#C9A84C" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" transform="translate(0,-8)" />
+            </svg>
+          </div>
           <div className="hero-cta-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginBottom: 4 }}>
             
             <a href="#contact" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '14px 32px', borderRadius: 999, fontWeight: 900, fontSize: 15, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2 }}>Get My Property Review</a>
