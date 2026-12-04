@@ -47,13 +47,13 @@ const App = () => {
 
           /* Keep the primary CTA visible on shorter desktop/laptop screens. */
           @media (min-width: 769px) and (max-height: 800px) {
-            .hero-section { padding: 10px 20px 185px !important; }
-            .nav-container { padding: 6px 4px !important; }
-            .logo-img { height: 100px !important; }
+            .hero-section { padding: 6px 20px 185px !important; }
+            .nav-container { padding: 4px 4px !important; }
+            .logo-img { height: 84px !important; }
             .hero-location-row { margin-bottom: 6px !important; }
-            .hero-title { font-size: clamp(28px, 3.8vw, 38px) !important; }
+            .hero-title { font-size: clamp(28px, 3.6vw, 36px) !important; }
 .hero-benefits { font-size: 16px !important; line-height: 1.35 !important; margin-bottom: 8px !important; }
-            .hero-video { max-width: 300px !important; margin-bottom: 8px !important; }
+            .hero-video { max-width: 360px !important; margin-bottom: 8px !important; }
             .hero-cta-row > a { padding: 10px 26px !important; }
             .hero-cta-row { margin-bottom: 22px !important; }
             .closing-box { margin-top: 22px !important; }
