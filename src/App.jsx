@@ -107,15 +107,6 @@ const App = () => {
       <section className="hero-section" style={{ position: 'relative', color: '#fff', padding: '88px 20px 90px', borderBottom: '8px solid #C9A84C', textAlign: 'center', backgroundImage: 'url(https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1600&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, rgba(80,10,10,0.78) 100%)' }} />
         <div style={{ maxWidth: 900, margin: '0 auto', position: 'relative', zIndex: 2 }}>
-          {/* VIDEO — preview placement (inside hero, floating over the background, question above, no text beside it) */}
-          <div style={{ maxWidth: 1100, margin: '0 auto 40px', textAlign: 'center' }}>
-            <h2 style={{ color: '#C9A84C', fontSize: 'clamp(26px, 4vw, 40px)', fontWeight: 900, textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 24px' }}>Is this you?</h2>
-            <div style={{ maxWidth: 540, margin: '0 auto' }}>
-              <video controls playsInline preload="metadata" poster="/tekton-video-poster.jpg" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 14, background: '#000', border: '3px solid #C9A84C', boxShadow: '0 24px 60px rgba(0,0,0,0.65)' }}>
-                <source src="/tekton-video-short-v7-web.mp4" type="video/mp4" />
-              </video>
-            </div>
-          </div>
           <div className="hero-location-row" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 20 }}>
             <div style={{ height: 1, width: 60, background: '#C9A84C', opacity: 0.7 }} />
           <p
@@ -439,12 +430,6 @@ const App = () => {
           <p style={{ color: '#aaa', fontSize: 12, marginTop: 20, fontStyle: 'italic' }}>© {new Date().getFullYear()} Tekton Property Solutions LLC. All rights reserved.</p>
         </div>
       </footer>
-
-      {/* STICKY REVIEW BAR — preview placement (button follows, video does not) */}
-      <div style={{ height: 72 }} />
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 1000, background: 'rgba(13,13,13,0.97)', borderTop: '3px solid #C9A84C', padding: '10px 16px', textAlign: 'center' }}>
-        <a href="#contact" style={{ background: '#C9A84C', color: '#0d0d0d', padding: '12px 30px', borderRadius: 999, fontWeight: 900, fontSize: 14, textDecoration: 'none', textTransform: 'uppercase', letterSpacing: 2, display: 'inline-block' }}>Get My Property Review</a>
-      </div>
 
     </div>
   );
