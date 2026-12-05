@@ -682,7 +682,7 @@ const App = () => {
                         <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                       </div>
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>How many stories is the property? (Optional)</label>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* How many stories is the property?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 18 }}>
                         {['1 Story', '1½ Stories', '2 Stories', '2½ Stories', '3+ Stories', 'Split-Level', 'Not Sure'].map((opt) => {
                           const isSelected = formData.storyCount === opt;
@@ -694,7 +694,7 @@ const App = () => {
                         })}
                       </div>
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>Which style best describes the property? (Optional)</label>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Which style best describes the property?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10, marginBottom: 18 }}>
                         {['Ranch', 'Cape Cod', 'Colonial', 'Bungalow', 'Split-Level', 'Bi-Level', 'Tudor', 'Contemporary', 'Manufactured / Mobile Home', 'Other', 'Not Sure'].map((opt) => {
                           const isSelected = formData.propertyStyle === opt;
@@ -872,8 +872,8 @@ const App = () => {
                         setErrors({ step1: 'Please fill out bedrooms, bathrooms, square footage, and lot size before continuing.' });
                         return;
                       }
-                      if (!formData.exteriorMaterial) {
-                        setErrors({ step1: 'Please select the main exterior material before continuing. “Not sure” is acceptable.' });
+                      if (!formData.storyCount || !formData.propertyStyle || !formData.exteriorMaterial) {
+                        setErrors({ step1: 'Please select the number of stories, property style, and main exterior material before continuing. “Not sure” is acceptable.' });
                         return;
                       }
                       if (formData.propertyStyle === 'Other' && !formData.propertyStyleOther.trim()) {
