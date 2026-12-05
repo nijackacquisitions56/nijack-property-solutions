@@ -23,7 +23,7 @@ const App = () => {
     animalStatus: '', animalDetails: '',
     bestTimeToCall: '', preferredContact: '', otherDescription: '',
     mortgageStatus: '', mortgagePayoff: '',
-    deedOwner: '', deedOwnerNames: '', deedOwnerRelationship: '', includeAdditionalPerson: '', additionalPersonName: '', additionalPersonRelationship: '', additionalPersonRelationshipOther: '', additionalPersonPhone: '', additionalPersonEmail: '', additionalPersonDeedOwner: '', additionalPersonNotes: '', bedrooms: '', bathrooms: '', squareFootage: '', lotSize: '',
+    deedOwner: '', deedOwnerNames: '', deedOwnerRelationship: '', otherDeedHolder: '', otherDeedHolderName: '', otherDeedHolderRelationship: '', otherDeedHolderRelationshipOther: '', includeAdditionalPerson: '', additionalPersonName: '', additionalPersonRelationship: '', additionalPersonRelationshipOther: '', additionalPersonPhone: '', additionalPersonEmail: '', additionalPersonDeedOwner: '', additionalPersonNotes: '', bedrooms: '', bathrooms: '', squareFootage: '', lotSize: '',
     storyCount: '', propertyStyle: '', propertyStyleOther: '', exteriorMaterial: '', exteriorMaterialDetails: '',
     garageType: '', garageCondition: '',
     renovationsCompleted: '', renovationTypes: [], renovationDescription: '', renovationWhen: '',
@@ -475,6 +475,9 @@ const App = () => {
 <input type="hidden" name="Current Deed Owner or Titleholder" value={formData.deedOwner || 'Not provided'} />
 <input type="hidden" name="Name(s) on Deed" value={formData.deedOwnerNames || 'Not applicable'} />
 <input type="hidden" name="Relationship to Property" value={formData.deedOwnerRelationship || 'Not applicable'} />
+<input type="hidden" name="Another Deed or Title Holder" value={formData.otherDeedHolder || 'Not provided'} />
+<input type="hidden" name="Other Deed Holder Name" value={formData.otherDeedHolderName || 'Not applicable'} />
+<input type="hidden" name="Other Deed Holder Relationship" value={formData.otherDeedHolderRelationship === 'Other' ? (formData.otherDeedHolderRelationshipOther || 'Other') : (formData.otherDeedHolderRelationship || 'Not applicable')} />
 <input type="hidden" name="Additional Person Included" value={formData.includeAdditionalPerson || 'No'} />
 <input type="hidden" name="Additional Person Name" value={formData.additionalPersonName || 'Not applicable'} />
 <input type="hidden" name="Additional Person Relationship" value={formData.additionalPersonRelationship === 'Other' ? (formData.additionalPersonRelationshipOther || 'Other') : (formData.additionalPersonRelationship || 'Not applicable')} />
@@ -596,14 +599,44 @@ const App = () => {
                           );
                         })}
                       </div>
-                      {formData.deedOwner === 'Yes' && (
-                        <div style={{ marginTop: 12 }}>
-                          <input type="text" placeholder="NAME(S) ON THE DEED?" value={formData.deedOwnerNames} onChange={(e) => setFormData({ ...formData, deedOwnerNames: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }} />
-                        </div>
-                      )}
                       {(formData.deedOwner === 'No' || formData.deedOwner === 'Not Sure') && (
                         <div style={{ marginTop: 12 }}>
                           <input type="text" placeholder="WHAT IS YOUR RELATIONSHIP TO THE PROPERTY? (E.G. HEIR, FAMILY MEMBER, POA)" value={formData.deedOwnerRelationship} onChange={(e) => setFormData({ ...formData, deedOwnerRelationship: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }} />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Q2: another deed/title holder? (Nicole's two-question ownership flow, 2026-12-05) */}
+                    <div>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Is there anyone else on the deed or title?</label>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
+                        {['Yes', 'No'].map((opt) => {
+                          const isSelected = formData.otherDeedHolder === opt;
+                          return (
+                            <button key={opt} type="button" onClick={() => setFormData({
+                              ...formData,
+                              otherDeedHolder: isSelected ? '' : opt,
+                              otherDeedHolderName: (!isSelected && opt === 'Yes') ? formData.otherDeedHolderName : '',
+                              otherDeedHolderRelationship: (!isSelected && opt === 'Yes') ? formData.otherDeedHolderRelationship : '',
+                              otherDeedHolderRelationshipOther: (!isSelected && opt === 'Yes') ? formData.otherDeedHolderRelationshipOther : ''
+                            })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f3', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {formData.otherDeedHolder === 'Yes' && (
+                        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                            <input type="text" placeholder="THEIR NAME" value={formData.otherDeedHolderName} onChange={(e) => setFormData({ ...formData, otherDeedHolderName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                            <select value={formData.otherDeedHolderRelationship} onChange={(e) => setFormData({ ...formData, otherDeedHolderRelationship: e.target.value, otherDeedHolderRelationshipOther: e.target.value === 'Other' ? formData.otherDeedHolderRelationshipOther : '' })} style={selectStyle}>
+                              <option value="">Relationship...</option>
+                              {['Spouse','Daughter','Son','Family Member','Business Partner','Other'].map(o => <option key={o} value={o}>{o}</option>)}
+                            </select>
+                          </div>
+                          {formData.otherDeedHolderRelationship === 'Other' && (
+                            <input type="text" placeholder="PLEASE DESCRIBE RELATIONSHIP" value={formData.otherDeedHolderRelationshipOther} onChange={(e) => setFormData({ ...formData, otherDeedHolderRelationshipOther: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }} />
+                          )}
                         </div>
                       )}
                     </div>
@@ -650,14 +683,6 @@ const App = () => {
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
                             <input type="tel" placeholder="PHONE (OPTIONAL)" value={formData.additionalPersonPhone} onChange={(e) => setFormData({ ...formData, additionalPersonPhone: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                             <input type="email" placeholder="EMAIL (OPTIONAL)" value={formData.additionalPersonEmail} onChange={(e) => setFormData({ ...formData, additionalPersonEmail: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
-                          </div>
-                          <div>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>Is this person also a deed owner / titleholder?</label>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(100px, 1fr))', gap: 10 }}>
-                              {['Yes', 'No', 'Not Sure'].map((opt) => (
-                                <button key={opt} type="button" onClick={() => setFormData({ ...formData, additionalPersonDeedOwner: formData.additionalPersonDeedOwner === opt ? '' : opt })} style={{ padding: '10px 8px', borderRadius: 8, border: formData.additionalPersonDeedOwner === opt ? '2px solid #8B0000' : '1px solid #ccc', background: formData.additionalPersonDeedOwner === opt ? '#8B0000' : '#fff', color: formData.additionalPersonDeedOwner === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
-                              ))}
-                            </div>
                           </div>
                           <textarea rows={3} placeholder="ROLE / ANYTHING WE SHOULD KNOW? (OPTIONAL)" value={formData.additionalPersonNotes} onChange={(e) => setFormData({ ...formData, additionalPersonNotes: e.target.value })} style={{ width: '100%', background: '#fff', border: '1px solid #ccc', borderBottom: '2px solid #8B0000', borderRadius: 8, padding: '14px', fontSize: 13, fontFamily: 'inherit', lineHeight: 1.5, boxSizing: 'border-box' }} />
                         </div>
@@ -825,13 +850,27 @@ const App = () => {
                         setErrors({ step1: 'Please let us know if you are the current deed owner before continuing.' });
                         return;
                       }
+                      if (!formData.otherDeedHolder) {
+                        setErrors({ step1: 'Please let us know if there is anyone else on the deed or title.' });
+                        return;
+                      }
+                      if (formData.otherDeedHolder === 'Yes') {
+                        if (!formData.otherDeedHolderName.trim() || !formData.otherDeedHolderRelationship) {
+                          setErrors({ step1: 'Please enter the other deed holder’s name and relationship.' });
+                          return;
+                        }
+                        if (formData.otherDeedHolderRelationship === 'Other' && !formData.otherDeedHolderRelationshipOther.trim()) {
+                          setErrors({ step1: 'Please briefly describe the other deed holder’s relationship.' });
+                          return;
+                        }
+                      }
                       if (!formData.includeAdditionalPerson) {
                         setErrors({ step1: 'Please let us know if there is anyone else you would like us to include in conversations about the property.' });
                         return;
                       }
                       if (formData.includeAdditionalPerson === 'Yes') {
-                        if (!formData.additionalPersonName.trim() || !formData.additionalPersonRelationship || !formData.additionalPersonDeedOwner) {
-                          setErrors({ step1: 'Please enter the additional person’s name, relationship, and whether they are also a deed owner / titleholder.' });
+                        if (!formData.additionalPersonName.trim() || !formData.additionalPersonRelationship) {
+                          setErrors({ step1: 'Please enter the additional person’s name and relationship.' });
                           return;
                         }
                         if (formData.additionalPersonRelationship === 'Other' && !formData.additionalPersonRelationshipOther.trim()) {
