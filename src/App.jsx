@@ -608,10 +608,10 @@ const App = () => {
                       )}
                     </div>
 
-                    {/* Optional Additional Person */}
+                    {/* Additional Person — required to answer (Nicole, 2026-12-05) */}
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>
-                        Is there anyone else you would like us to include in conversations about the property? <span style={{ color: '#777', fontWeight: 700 }}>(Optional)</span>
+                        * Is there anyone else you would like us to include in conversations about the property?
                       </label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => {
@@ -664,15 +664,17 @@ const App = () => {
                       )}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 16 }}>
-                      <input type="text" placeholder="BEDROOMS" value={formData.bedrooms} onChange={(e) => setFormData({ ...formData, bedrooms: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
-                      <input type="text" placeholder="BATHROOMS" value={formData.bathrooms} onChange={(e) => setFormData({ ...formData, bathrooms: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
-                      <input type="text" placeholder="SQUARE FOOTAGE" value={formData.squareFootage} onChange={(e) => setFormData({ ...formData, squareFootage: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
-                      <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
-                    </div>
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Property Description</p>
                       <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 18px', fontWeight: 700 }}>Please answer based on what you know about the property. “Not sure” is always acceptable.</p>
+
+                      {/* Beds/baths/sq ft/lot moved under Property Description (Nicole, 2026-12-05) */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 16, marginBottom: 18 }}>
+                        <input type="text" placeholder="BEDROOMS" value={formData.bedrooms} onChange={(e) => setFormData({ ...formData, bedrooms: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                        <input type="text" placeholder="BATHROOMS" value={formData.bathrooms} onChange={(e) => setFormData({ ...formData, bathrooms: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                        <input type="text" placeholder="SQUARE FOOTAGE" value={formData.squareFootage} onChange={(e) => setFormData({ ...formData, squareFootage: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                        <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                      </div>
 
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* How many stories is the property?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 18 }}>
@@ -821,6 +823,10 @@ const App = () => {
                       }
                       if (!formData.deedOwner) {
                         setErrors({ step1: 'Please let us know if you are the current deed owner before continuing.' });
+                        return;
+                      }
+                      if (!formData.includeAdditionalPerson) {
+                        setErrors({ step1: 'Please let us know if there is anyone else you would like us to include in conversations about the property.' });
                         return;
                       }
                       if (formData.includeAdditionalPerson === 'Yes') {
