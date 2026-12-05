@@ -172,12 +172,8 @@ const App = () => {
     { key: 'overallCondition', label: 'Which Best Describes the Property Today?', required: true, options: ['Not sure','Fully updated / move-in ready','Livable with some updates','Livable but mostly original (grandma house)','Mostly original condition','Needs significant repairs but is livable','Fire or major water damage','Vacant or boarded','Other / Explain'] },
   ];
 
-  const visibleRepairOptions = repairOptions.filter((repair) =>
-    !repair.renovationType || !formData.renovationTypes.includes(repair.renovationType)
-  );
+  const visibleRepairOptions = repairOptions; // Renovations moved to the Jotforms 2026-12-05: every condition question always shows.
 
-  const isSystemCoveredByUpdates = (renovationType) =>
-    formData.renovationsCompleted === 'Yes' && formData.renovationTypes.includes(renovationType);
 
 
   const faqs = [
@@ -522,21 +518,15 @@ const App = () => {
 <input type="hidden" name="Estimated Mortgage or Lien Payoff" value={formData.mortgagePayoff || 'Not applicable'} />
 
 {/* RENOVATIONS */}
-<input type="hidden" name="Renovations Completed" value={formData.renovationsCompleted || 'Not provided'} />
-<input type="hidden" name="Types of Renovations" value={formData.renovationTypes.join(', ') || 'None selected'} />
-<input type="hidden" name="Renovation Description" value={formData.renovationDescription || 'Not applicable'} />
-<input type="hidden" name="When Renovations Were Completed" value={formData.renovationWhen || 'Not applicable'} />
-<input type="hidden" name="Licensed Contractor Used" value={formData.licensedContractor || 'Not provided'} />
-<input type="hidden" name="Renovation Documentation Available" value={formData.renovationDocuments || 'Not provided'} />
 
 {/* PROPERTY CONDITION */}
 <input type="hidden" name="Lived in Property Within Last 12 Months" value={formData.livedThereLast12Months || 'Not provided'} />
 <input type="hidden" name="Property Currently Livable" value={formData.livability || 'Not provided'} />
-<input type="hidden" name="Roof Condition" value={isSystemCoveredByUpdates('Roof') ? 'Listed as updated above' : (formData.roofCondition || 'Not provided')} />
-<input type="hidden" name="HVAC Condition" value={isSystemCoveredByUpdates('HVAC (Heating & Cooling)') ? 'Listed as updated above' : (formData.hvacCondition || 'Not provided')} />
-<input type="hidden" name="Electrical Condition" value={isSystemCoveredByUpdates('Electrical') ? 'Listed as updated above' : (formData.electricalCondition || 'Not provided')} />
-<input type="hidden" name="Plumbing Condition" value={isSystemCoveredByUpdates('Plumbing') ? 'Listed as updated above' : (formData.plumbingCondition || 'Not provided')} />
-<input type="hidden" name="Foundation Condition" value={isSystemCoveredByUpdates('Foundation') ? 'Listed as updated above' : (formData.foundationCondition || 'Not provided')} />
+<input type="hidden" name="Roof Condition" value={formData.roofCondition || 'Not provided'} />
+<input type="hidden" name="HVAC Condition" value={formData.hvacCondition || 'Not provided'} />
+<input type="hidden" name="Electrical Condition" value={formData.electricalCondition || 'Not provided'} />
+<input type="hidden" name="Plumbing Condition" value={formData.plumbingCondition || 'Not provided'} />
+<input type="hidden" name="Foundation Condition" value={formData.foundationCondition || 'Not provided'} />
 <input type="hidden" name="Roof Condition Details" value={formData.roofConditionDetails || 'Not applicable'} />
 <input type="hidden" name="HVAC Condition Details" value={formData.hvacConditionDetails || 'Not applicable'} />
 <input type="hidden" name="Electrical Condition Details" value={formData.electricalConditionDetails || 'Not applicable'} />
@@ -701,7 +691,7 @@ const App = () => {
                         <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                       </div>
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* How many stories is the property?</label>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>How many stories is the property? (Optional)</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 18 }}>
                         {['1 Story', '1½ Stories', '2 Stories', '2½ Stories', '3+ Stories', 'Split-Level', 'Not Sure'].map((opt) => {
                           const isSelected = formData.storyCount === opt;
@@ -713,7 +703,7 @@ const App = () => {
                         })}
                       </div>
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Which style best describes the property?</label>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>Which style best describes the property? (Optional)</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10, marginBottom: 18 }}>
                         {['Ranch', 'Cape Cod', 'Colonial', 'Bungalow', 'Split-Level', 'Bi-Level', 'Tudor', 'Contemporary', 'Manufactured / Mobile Home', 'Other', 'Not Sure'].map((opt) => {
                           const isSelected = formData.propertyStyle === opt;
@@ -891,8 +881,8 @@ const App = () => {
                         setErrors({ step1: 'Please fill out bedrooms, bathrooms, square footage, and lot size before continuing.' });
                         return;
                       }
-                      if (!formData.storyCount || !formData.propertyStyle || !formData.exteriorMaterial) {
-                        setErrors({ step1: 'Please select the number of stories, property style, and main exterior material before continuing. “Not sure” is acceptable.' });
+                      if (!formData.exteriorMaterial) {
+                        setErrors({ step1: 'Please select the main exterior material before continuing. “Not sure” is acceptable.' });
                         return;
                       }
                       if (formData.propertyStyle === 'Other' && !formData.propertyStyleOther.trim()) {
@@ -1149,139 +1139,7 @@ const App = () => {
                       )}
                     </div>
 
-                    {/* Updates / Renovations */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
-                      <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Property Updates</p>
-                      <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>Knowing what has been updated helps us prepare a more accurate property review.</p>
-
-                      <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                        Have any updates or renovations been completed since you purchased the property?
-                      </label>
-
-                      <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(130px, 1fr))', gap: 10 }}>
-                        {['Yes', 'No'].map((opt) => {
-                          const isSelected = formData.renovationsCompleted === opt;
-                          return (
-                            <button
-                              key={opt}
-                              type="button"
-                              onClick={() => setFormData({
-                                ...formData,
-                                renovationsCompleted: isSelected ? '' : opt,
-                                renovationTypes: opt === 'Yes' && !isSelected ? formData.renovationTypes : [],
-                                renovationDescription: opt === 'Yes' && !isSelected ? formData.renovationDescription : '',
-                                renovationWhen: opt === 'Yes' && !isSelected ? formData.renovationWhen : '',
-                                licensedContractor: opt === 'Yes' && !isSelected ? formData.licensedContractor : '',
-                                renovationDocuments: opt === 'Yes' && !isSelected ? formData.renovationDocuments : ''
-                              })}
-                              className='pref-btn'
-                              style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center', transition: 'all 0.15s' }}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {formData.renovationsCompleted === 'Yes' && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 20 }}>
-                          <div>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                              What updates were completed? <span style={{ color: '#888', fontWeight: 700 }}>(Select all that apply)</span>
-                            </label>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-                              {renovationOptions.map((item) => {
-                                const isSelected = formData.renovationTypes.includes(item);
-                                return (
-                                  <button
-                                    key={item}
-                                    type="button"
-                                    onClick={() => {
-                                      const conditionKeyByUpdate = {
-                                        'Roof': 'roofCondition',
-                                        'HVAC (Heating & Cooling)': 'hvacCondition',
-                                        'Electrical': 'electricalCondition',
-                                        'Plumbing': 'plumbingCondition',
-                                        'Foundation': 'foundationCondition'
-                                      };
-                                      const conditionKey = conditionKeyByUpdate[item];
-                                      setFormData({
-                                        ...formData,
-                                        renovationTypes: isSelected
-                                          ? formData.renovationTypes.filter((type) => type !== item)
-                                          : [...formData.renovationTypes, item],
-                                        ...(conditionKey ? { [conditionKey]: '' } : {})
-                                      });
-                                    }}
-                                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#fff0f0' : '#fff', color: isSelected ? '#8B0000' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4, textAlign: 'left' }}
-                                  >
-                                    <span style={{ width: 14, height: 14, border: '1px solid #8B0000', background: isSelected ? '#8B0000' : 'transparent', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: 2, flexShrink: 0 }}>
-                                      {isSelected ? '✓' : ''}
-                                    </span>
-                                    {item}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          <div>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>Please briefly describe the updates.</label>
-                            <textarea
-                              rows={3}
-                              placeholder="Example: New roof, updated kitchen cabinets, replaced furnace..."
-                              value={formData.renovationDescription}
-                              onChange={(e) => setFormData({ ...formData, renovationDescription: e.target.value })}
-                              style={{ width: '100%', background: '#fff', border: '1px solid #ccc', borderBottom: '2px solid #8B0000', borderRadius: 8, padding: '14px', fontSize: 14, fontFamily: 'inherit', lineHeight: 1.5, boxSizing: 'border-box' }}
-                            />
-                          </div>
-
-                          <div>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>Approximately when were they completed?</label>
-                            <div style={{ position: 'relative' }}>
-                              <select value={formData.renovationWhen} onChange={(e) => setFormData({ ...formData, renovationWhen: e.target.value })} style={selectStyle}>
-                                <option value="">Select one...</option>
-                                <option value="Within the last year">Within the last year</option>
-                                <option value="1-3 years ago">1-3 years ago</option>
-                                <option value="3-5 years ago">3-5 years ago</option>
-                                <option value="More than 5 years ago">More than 5 years ago</option>
-                                <option value="Completed at different times">Completed at different times</option>
-                                <option value="Not sure">Not sure</option>
-                              </select>
-                              <div style={{ position: 'absolute', right: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', fontSize: 20, fontWeight: 900 }}>▼</div>
-                            </div>
-                          </div>
-
-                          <div>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>Were the updates completed by a licensed contractor?</label>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-                              {['Yes', 'No', 'A mix of contractor and DIY', 'Not sure'].map((opt) => {
-                                const isSelected = formData.licensedContractor === opt;
-                                return (
-                                  <button key={opt} type="button" onClick={() => setFormData({ ...formData, licensedContractor: isSelected ? '' : opt })} className='pref-btn' style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4, textAlign: 'center' }}>
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          <div>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>Are any receipts, permits, or warranties available?</label>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-                              {['Yes', 'No', 'Some documents', 'Not sure'].map((opt) => {
-                                const isSelected = formData.renovationDocuments === opt;
-                                return (
-                                  <button key={opt} type="button" onClick={() => setFormData({ ...formData, renovationDocuments: isSelected ? '' : opt })} className='pref-btn' style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4, textAlign: 'center' }}>
-                                    {opt}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    {/* Updates / Renovations REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
 
                     {/* Seller Knowledge + Overall Condition */}
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
@@ -1305,7 +1163,7 @@ const App = () => {
                     {/* Property Condition Questions */}
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Current Property Condition</p>
-                      <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>We skipped any major systems you already listed as updated. Please answer the remaining questions — "Not Sure" is always acceptable.</p>
+                      <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>Please answer each question — "Not Sure" is always acceptable.</p>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                         {visibleRepairOptions.map((r) => (
                           <div key={r.key} id={`field-${r.key}`} style={{ scrollMarginTop: 110 }}>
@@ -1552,23 +1410,23 @@ const App = () => {
                           return;
                         }
 
-                        if (!isSystemCoveredByUpdates('Roof') && !formData.roofCondition) {
+                        if (!formData.roofCondition) {
                           showStep2ValidationError('Please select the Roof Condition before submitting.', 'field-roofCondition');
                           return;
                         }
-                        if (!isSystemCoveredByUpdates('HVAC (Heating & Cooling)') && !formData.hvacCondition) {
+                        if (!formData.hvacCondition) {
                           showStep2ValidationError('Please select the Heating / Cooling System condition before submitting.', 'field-hvacCondition');
                           return;
                         }
-                        if (!isSystemCoveredByUpdates('Electrical') && !formData.electricalCondition) {
+                        if (!formData.electricalCondition) {
                           showStep2ValidationError('Please select the Electrical System condition before submitting.', 'field-electricalCondition');
                           return;
                         }
-                        if (!isSystemCoveredByUpdates('Plumbing') && !formData.plumbingCondition) {
+                        if (!formData.plumbingCondition) {
                           showStep2ValidationError('Please select the Plumbing Condition before submitting.', 'field-plumbingCondition');
                           return;
                         }
-                        if (!isSystemCoveredByUpdates('Foundation') && !formData.foundationCondition) {
+                        if (!formData.foundationCondition) {
                           showStep2ValidationError('Please select the Foundation / Structural condition before submitting.', 'field-foundationCondition');
                           return;
                         }
