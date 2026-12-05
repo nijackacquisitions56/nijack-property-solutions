@@ -75,8 +75,6 @@ const App = () => {
         return formData.occupancyStatus !== '';
       case 'field-vacancy-length':
         return formData.vacancyLength !== '';
-      case 'field-written-lease':
-        return formData.leaseStatus !== '';
       case 'field-tenant-current':
         return formData.tenantCurrent !== '';
       case 'field-delivery-status':
@@ -93,10 +91,6 @@ const App = () => {
         return formData.livability !== '';
       case 'field-condition-details':
         return formData.conditionDetails.trim() !== '';
-      case 'field-animal-status':
-        return formData.animalStatus !== '';
-      case 'field-animal-details':
-        return formData.animalDetails.trim() !== '';
       case 'field-contact-preferences':
         return Boolean(
           formData.preferredContact &&
@@ -503,7 +497,6 @@ const App = () => {
 {/* OCCUPANCY */}
 <input type="hidden" name="Occupancy Status" value={formData.occupancyStatus || 'Not provided'} />
 <input type="hidden" name="Length of Vacancy" value={formData.vacancyLength || 'Not applicable'} />
-<input type="hidden" name="Written Lease Status" value={formData.leaseStatus || 'Not applicable'} />
 <input type="hidden" name="Current Monthly Rent" value={formData.monthlyRent || 'Not applicable'} />
 <input type="hidden" name="Lease End Date" value={formData.leaseEnd || 'Not applicable'} />
 <input type="hidden" name="Tenant Current on Rent" value={formData.tenantCurrent || 'Not applicable'} />
@@ -537,8 +530,6 @@ const App = () => {
 <input type="hidden" name="Condition Details" value={formData.conditionDetails || 'Not provided'} />
 
 {/* ANIMALS */}
-<input type="hidden" name="Pets or Animals" value={formData.animalStatus || 'Not provided'} />
-<input type="hidden" name="Animal Details" value={formData.animalDetails || 'Not applicable'} />
 
 {/* CONTACT PREFERENCES & NOTES */}
 <input type="hidden" name="Best Time to Call" value={formData.bestTimeToCall || 'Not provided'} />
@@ -997,14 +988,7 @@ const App = () => {
 
                       {formData.occupancyStatus === 'Tenant Occupied' && (
                         <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          <div id="field-written-lease" style={{ scrollMarginTop: 110 }}>
-                            <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>Is there a written lease?</label>
-                            <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-                              {['Yes', 'No', 'Not Sure'].map((opt) => (
-                                <button key={opt} type="button" onClick={() => setFormData({ ...formData, leaseStatus: formData.leaseStatus === opt ? '' : opt })} className='pref-btn' style={{ padding: '10px 8px', borderRadius: 8, border: formData.leaseStatus === opt ? '2px solid #8B0000' : '2px solid #d0c8b8', background: formData.leaseStatus === opt ? '#8B0000' : '#fff', color: formData.leaseStatus === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
-                              ))}
-                            </div>
-                          </div>
+                          {/* Written lease REMOVED 2026-12-05 — moved to the Tired Landlord Jotform (her decision). */}
 
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 16 }}>
                             <div>
@@ -1222,23 +1206,7 @@ const App = () => {
                       </div>
                     )}
 
-                    {/* Pets / Animals */}
-                    <div id="field-animal-status" style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px', scrollMarginTop: 110 }}>
-                      <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 16px', textAlign: 'center' }}>Pets or Animals</p>
-                      <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>* Are there currently pets or signs of animals in the property?</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
-                        {['No', 'Yes — pets currently live there', 'Pets lived there previously', 'Stray or wild animals may have entered', 'Not Sure'].map((opt) => (
-                          <button key={opt} type="button" onClick={() => setFormData({ ...formData, animalStatus: formData.animalStatus === opt ? '' : opt, animalDetails: opt === 'No' ? '' : formData.animalDetails })} className='pref-btn' style={{ padding: '10px 8px', borderRadius: 8, border: formData.animalStatus === opt ? '2px solid #8B0000' : '2px solid #d0c8b8', background: formData.animalStatus === opt ? '#8B0000' : '#fff', color: formData.animalStatus === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
-                        ))}
-                      </div>
-
-                      {formData.animalStatus && formData.animalStatus !== 'No' && (
-                        <div id="field-animal-details" style={{ marginTop: 16, scrollMarginTop: 110 }}>
-                          <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>* Please briefly describe.</label>
-                          <textarea rows={3} placeholder="Example: Two dogs currently live there. There may be pet odor or stained carpet in one bedroom." value={formData.animalDetails} onChange={(e) => setFormData({ ...formData, animalDetails: e.target.value })} style={{ width: '100%', background: '#fff', border: '1px solid #ccc', borderBottom: '2px solid #8B0000', borderRadius: 8, padding: '14px', fontSize: 14, fontFamily: 'inherit', lineHeight: 1.5, boxSizing: 'border-box' }} />
-                        </div>
-                      )}
-                    </div>
+                    {/* Pets / Animals REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
 
                     {/* Anything Else */}
                     <div style={{ scrollMarginTop: 110 }}>
@@ -1368,10 +1336,6 @@ const App = () => {
                           return;
                         }
                         if (formData.occupancyStatus === 'Tenant Occupied') {
-                          if (!formData.leaseStatus) {
-                            showStep2ValidationError('Please let us know whether there is a written lease.', 'field-written-lease');
-                            return;
-                          }
                           if (!formData.tenantCurrent) {
                             showStep2ValidationError('Please let us know whether the tenant is current on rent.', 'field-tenant-current');
                             return;
@@ -1460,14 +1424,6 @@ const App = () => {
                         ].some(Boolean);
                         if (conditionDetailsRequired && !formData.conditionDetails.trim()) {
                           showStep2ValidationError('Please briefly describe the property condition or repairs you selected.', 'field-condition-details');
-                          return;
-                        }
-                        if (!formData.animalStatus) {
-                          showStep2ValidationError('Please let us know whether there are pets or signs of animals in the property.', 'field-animal-status');
-                          return;
-                        }
-                        if (formData.animalStatus !== 'No' && !formData.animalDetails.trim()) {
-                          showStep2ValidationError('Please briefly describe the pets, animals, or related property concerns.', 'field-animal-details');
                           return;
                         }
 
