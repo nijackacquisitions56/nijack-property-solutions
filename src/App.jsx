@@ -5,7 +5,6 @@ const App = () => {
   useEffect(() => { window.scrollTo(0, 0); }, []);
   const [openFaq, setOpenFaq] = useState(null);
 
-  const [step, setStep] = useState(1);
   const [errors, setErrors] = useState({});
   const [validationTarget, setValidationTarget] = useState('');
   const [submitStatus, setSubmitStatus] = useState('idle'); // idle | submitting | error
@@ -108,6 +107,28 @@ const App = () => {
         return formData.foundationCondition !== '';
       case 'field-overallCondition':
         return formData.overallCondition !== '';
+      case 'field-full-name':
+        return formData.fullName !== '';
+      case 'field-email':
+        return formData.email !== '';
+      case 'field-property-address':
+        return formData.propertyAddress !== '';
+      case 'field-deed-owner':
+        return formData.deedOwner !== '';
+      case 'field-other-deed-holder':
+        return formData.otherDeedHolder !== '' && (formData.otherDeedHolder !== 'Yes' || (formData.otherDeedHolderName.trim() !== '' && formData.otherDeedHolderRelationship !== ''));
+      case 'field-additional-person':
+        return formData.includeAdditionalPerson !== '' && (formData.includeAdditionalPerson !== 'Yes' || (formData.additionalPersonName.trim() !== '' && formData.additionalPersonRelationship !== ''));
+      case 'field-bedrooms':
+        return formData.bedrooms !== '' && formData.bathrooms !== '' && formData.squareFootage !== '' && formData.lotSize !== '';
+      case 'field-stories':
+        return formData.storyCount !== '';
+      case 'field-property-style':
+        return formData.propertyStyle !== '' && (formData.propertyStyle !== 'Other' || formData.propertyStyleOther.trim() !== '');
+      case 'field-exterior-material':
+        return formData.exteriorMaterial !== '' && (!['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) || formData.exteriorMaterialDetails.trim() !== '');
+      case 'field-garage':
+        return formData.garageType !== '';
       default:
         return false;
     }
@@ -441,18 +462,6 @@ const App = () => {
               </p>
             </div>
 
-            {submitStatus !== 'success' && (
-              <div id="form-steps" style={{ display: 'flex', borderBottom: '2px solid #e8e0d0', scrollMarginTop: 100 }}>
-                {[1, 2].map(s => (
-                  <div key={s} onClick={() => s < step && setStep(s)} style={{ flex: 1, padding: '16px', textAlign: 'center', background: step === s ? '#0d0d0d' : '#f8f6f2', cursor: s < step ? 'pointer' : 'default', borderBottom: step === s ? '4px solid #C9A84C' : '4px solid transparent' }}>
-                    <span style={{ color: step === s ? '#C9A84C' : step > s ? '#8B0000' : '#111111', fontWeight: 900, fontSize: 13, textTransform: 'uppercase', letterSpacing: 2 }}>
-                      {step > s ? '✓ ' : ''}{s === 1 ? 'Step 1: Contact Info' : 'Step 2: Property Details'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
             <form action="https://formspree.io/f/xeaqzler" method="POST">
 <input type="hidden" name="_subject" value="New Property Inquiry — Tekton Property Solutions" />
 {/* CONTACT INFORMATION */}
@@ -557,19 +566,18 @@ const App = () => {
                 </div>
               ) : (
                 <div style={{ padding: '40px' }}>
-                {step === 1 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                     <p style={{ color: '#555', fontSize: 14, textAlign: 'center', margin: '0 0 8px', fontWeight: 600 }}>No obligation. No pressure. Just explore your options.</p>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                      <input type="text" required placeholder="FULL NAME" className="form-input" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-full-name" type="text" required placeholder="FULL NAME" className="form-input" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                       <input type="tel" placeholder="PHONE NUMBER (OPTIONAL)" className="form-input" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                      <input type="email" required placeholder="EMAIL ADDRESS" className="form-input" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                      <input type="text" required placeholder="FULL ADDRESS" className="form-input" value={formData.propertyAddress} onChange={(e) => setFormData({ ...formData, propertyAddress: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-email" type="email" required placeholder="EMAIL ADDRESS" className="form-input" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-property-address" type="text" required placeholder="FULL ADDRESS" className="form-input" value={formData.propertyAddress} onChange={(e) => setFormData({ ...formData, propertyAddress: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                     </div>
                     <div>
-  <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Are you the current deed owner / titleholder?</label>
+  <label id="field-deed-owner" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Are you the current deed owner / titleholder?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                         {['Yes', 'No', 'Not Sure'].map((opt) => {
                           const isSelected = formData.deedOwner === opt;
@@ -589,7 +597,7 @@ const App = () => {
 
                     {/* Q2: another deed/title holder? (Nicole's two-question ownership flow, 2026-12-05) */}
                     <div>
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Is there anyone else on the deed or title?</label>
+                      <label id="field-other-deed-holder" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Is there anyone else on the deed or title?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => {
                           const isSelected = formData.otherDeedHolder === opt;
@@ -623,7 +631,7 @@ const App = () => {
                     </div>
 
                     {/* Additional Person — required to answer (Nicole, 2026-12-05) */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
+                    <div id="field-additional-person" style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>
                         * Is there anyone else you would like us to include in conversations about the property?
                       </label>
@@ -676,13 +684,13 @@ const App = () => {
 
                       {/* Beds/baths/sq ft/lot moved under Property Description (Nicole, 2026-12-05) */}
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 16, marginBottom: 18 }}>
-                        <input type="text" placeholder="BEDROOMS" value={formData.bedrooms} onChange={(e) => setFormData({ ...formData, bedrooms: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                        <input id="field-bedrooms" type="text" placeholder="BEDROOMS" value={formData.bedrooms} onChange={(e) => setFormData({ ...formData, bedrooms: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                         <input type="text" placeholder="BATHROOMS" value={formData.bathrooms} onChange={(e) => setFormData({ ...formData, bathrooms: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                         <input type="text" placeholder="SQUARE FOOTAGE" value={formData.squareFootage} onChange={(e) => setFormData({ ...formData, squareFootage: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                         <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                       </div>
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* How many stories is the property?</label>
+                      <label id="field-stories" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* How many stories is the property?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 18 }}>
                         {['1 Story', '1½ Stories', '2 Stories', '2½ Stories', '3+ Stories', 'Split-Level', 'Not Sure'].map((opt) => {
                           const isSelected = formData.storyCount === opt;
@@ -694,7 +702,7 @@ const App = () => {
                         })}
                       </div>
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Which style best describes the property?</label>
+                      <label id="field-property-style" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Which style best describes the property?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10, marginBottom: 18 }}>
                         {['Ranch', 'Cape Cod', 'Colonial', 'Bungalow', 'Split-Level', 'Bi-Level', 'Tudor', 'Contemporary', 'Manufactured / Mobile Home', 'Other', 'Not Sure'].map((opt) => {
                           const isSelected = formData.propertyStyle === opt;
@@ -718,7 +726,7 @@ const App = () => {
                         </div>
                       )}
 
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What is the main exterior material?</label>
+                      <label id="field-exterior-material" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What is the main exterior material?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10 }}>
                         {['Brick', 'Vinyl Siding', 'Aluminum Siding', 'Wood Siding', 'Stucco', 'Stone', 'Fiber Cement', 'Mixed Materials', 'Other', 'Not Sure'].map((opt) => {
                           const isSelected = formData.exteriorMaterial === opt;
@@ -744,7 +752,7 @@ const App = () => {
                     </div>
 
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Does the property have a garage or carport?</label>
+                      <label id="field-garage" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Does the property have a garage or carport?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
                         {['No', '1-Car Attached Garage', '2-Car Attached Garage', '3+ Car Attached Garage', '1-Car Detached Garage', '2-Car Detached Garage', '3+ Car Detached Garage', 'Carport', 'Garage and Carport', 'Not Sure'].map((opt) => {
                           const isSelected = formData.garageType === opt;
@@ -780,122 +788,7 @@ const App = () => {
                         </div>
                       )}
                     </div>
-                    {/* SMS CONSENT */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '16px 20px', marginTop: 4 }}>
-                      <p style={{ fontSize: 12, fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 12px' }}>Text Message Consent</p>
-
-                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: 'pointer', marginBottom: 12 }}>
-                        <input
-                          type="checkbox"
-                          checked={formData.smsConsentTransactional}
-                          onChange={(e) => setFormData({ ...formData, smsConsentTransactional: e.target.checked })}
-                          style={{ marginTop: 3, width: 18, height: 18, accentColor: '#8B0000', flexShrink: 0 }}
-                        />
-                        <span style={{ fontSize: 13, color: '#555', lineHeight: 1.6, fontWeight: 600 }}>
-                          I agree to receive text messages from Tekton Property Solutions LLC regarding my property inquiry, offer, appointment scheduling, and transaction updates. Message frequency varies. Message &amp; data rates may apply. Reply <strong>STOP</strong> to opt out or <strong>HELP</strong> for assistance. Consent is not a condition of any purchase or sale.
-                        </span>
-                      </label>
-
-                      <p style={{ fontSize: 11, color: '#666', margin: '8px 0 4px', fontStyle: 'italic', fontWeight: 600 }}>
-                        Text message consent is optional. If you do not consent to text messages, we may contact you by email or phone.
-                      </p>
-
-                      <p style={{ fontSize: 11, color: '#888', margin: '4px 0 0', textAlign: 'center' }}>
-                        <Link to="/privacy-policy" style={{ color: '#8B0000', textDecoration: 'underline', fontWeight: 700 }}>Privacy Policy</Link>
-                        {' | '}
-                        <Link to="/sms-terms" style={{ color: '#8B0000', textDecoration: 'underline', fontWeight: 700 }}>SMS Terms &amp; Conditions</Link>
-                      </p>
-                    </div>
-
-                    {/* Inline validation error */}
-                    {errors.step1 && (
-                      <div style={{ background: '#fff0f0', border: '2px solid #8B0000', borderRadius: 10, padding: '12px 16px', textAlign: 'center' }}>
-                        <p style={{ color: '#8B0000', fontWeight: 900, fontSize: 14, margin: 0 }}>{errors.step1}</p>
-                      </div>
-                    )}
-
-                    <button type="button" onClick={() => {
-                      if (!formData.fullName || !formData.email || !formData.propertyAddress) {
-                        setErrors({ step1: 'Please fill out your name, email, and property address before continuing.' });
-                        return;
-                      }
-                      if (!isCompleteAddress(formData.propertyAddress)) {
-                        setErrors({ step1: 'Please enter a complete property address including street number, city, state, and zip code. Example: 1234 Main St, Columbus, OH 43215' });
-                        return;
-                      }
-                      if (!isValidEmail(formData.email)) {
-                        setErrors({ step1: 'Please enter a valid email address. Example: name@email.com' });
-                        return;
-                      }
-                      if (!formData.deedOwner) {
-                        setErrors({ step1: 'Please let us know if you are the current deed owner before continuing.' });
-                        return;
-                      }
-                      if (!formData.otherDeedHolder) {
-                        setErrors({ step1: 'Please let us know if there is anyone else on the deed or title.' });
-                        return;
-                      }
-                      if (formData.otherDeedHolder === 'Yes') {
-                        if (!formData.otherDeedHolderName.trim() || !formData.otherDeedHolderRelationship) {
-                          setErrors({ step1: 'Please enter the other deed holder’s name and relationship.' });
-                          return;
-                        }
-                        if (formData.otherDeedHolderRelationship === 'Other' && !formData.otherDeedHolderRelationshipOther.trim()) {
-                          setErrors({ step1: 'Please briefly describe the other deed holder’s relationship.' });
-                          return;
-                        }
-                      }
-                      if (!formData.includeAdditionalPerson) {
-                        setErrors({ step1: 'Please let us know if there is anyone else you would like us to include in conversations about the property.' });
-                        return;
-                      }
-                      if (formData.includeAdditionalPerson === 'Yes') {
-                        if (!formData.additionalPersonName.trim() || !formData.additionalPersonRelationship) {
-                          setErrors({ step1: 'Please enter the additional person’s name and relationship.' });
-                          return;
-                        }
-                        if (formData.additionalPersonRelationship === 'Other' && !formData.additionalPersonRelationshipOther.trim()) {
-                          setErrors({ step1: 'Please briefly describe the additional person’s relationship.' });
-                          return;
-                        }
-                        if (formData.additionalPersonPhone && !isValidPhone(formData.additionalPersonPhone)) {
-                          setErrors({ step1: 'Please enter a valid phone number for the additional person, or leave it blank.' });
-                          return;
-                        }
-                        if (formData.additionalPersonEmail && !isValidEmail(formData.additionalPersonEmail)) {
-                          setErrors({ step1: 'Please enter a valid email address for the additional person, or leave it blank.' });
-                          return;
-                        }
-                      }
-
-                      if (!formData.bedrooms || !formData.bathrooms || !formData.squareFootage || !formData.lotSize) {
-                        setErrors({ step1: 'Please fill out bedrooms, bathrooms, square footage, and lot size before continuing.' });
-                        return;
-                      }
-                      if (!formData.storyCount || !formData.propertyStyle || !formData.exteriorMaterial) {
-                        setErrors({ step1: 'Please select the number of stories, property style, and main exterior material before continuing. “Not sure” is acceptable.' });
-                        return;
-                      }
-                      if (formData.propertyStyle === 'Other' && !formData.propertyStyleOther.trim()) {
-                        setErrors({ step1: 'Please briefly describe the property style since you selected Other.' });
-                        return;
-                      }
-                      if (['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) && !formData.exteriorMaterialDetails.trim()) {
-                        setErrors({ step1: 'Please briefly describe the exterior materials.' });
-                        return;
-                      }
-                      if (!formData.garageType) {
-                        setErrors({ step1: 'Please let us know whether the property has a garage or carport before continuing.' });
-                        return;
-                      }
-                      setErrors({});
-                      setStep(2);
-                      setTimeout(() => { document.getElementById('form-steps').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
-                    }} id="continue-to-step-2" className='step-btn' style={{ width: '100%', background: '#8B0000', color: '#fff', padding: '16px', borderRadius: 999, fontWeight: 900, fontSize: 18, border: '2px solid #C9A84C', cursor: 'pointer', marginTop: 4, textTransform: 'uppercase', letterSpacing: 1 }}>
-                      Continue to Step 2 →
-                    </button>
                   </div>
-                ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
                     {/* Situation */}
@@ -1320,8 +1213,53 @@ const App = () => {
                       </div>
                     )}
 
+                    {/* SMS CONSENT */}
+                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '16px 20px', marginTop: 4 }}>
+                      <p style={{ fontSize: 12, fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 12px' }}>Text Message Consent</p>
+
+                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: 'pointer', marginBottom: 12 }}>
+                        <input
+                          type="checkbox"
+                          checked={formData.smsConsentTransactional}
+                          onChange={(e) => setFormData({ ...formData, smsConsentTransactional: e.target.checked })}
+                          style={{ marginTop: 3, width: 18, height: 18, accentColor: '#8B0000', flexShrink: 0 }}
+                        />
+                        <span style={{ fontSize: 13, color: '#555', lineHeight: 1.6, fontWeight: 600 }}>
+                          I agree to receive text messages from Tekton Property Solutions LLC regarding my property inquiry, offer, appointment scheduling, and transaction updates. Message frequency varies. Message &amp; data rates may apply. Reply <strong>STOP</strong> to opt out or <strong>HELP</strong> for assistance. Consent is not a condition of any purchase or sale.
+                        </span>
+                      </label>
+
+                      <p style={{ fontSize: 11, color: '#666', margin: '8px 0 4px', fontStyle: 'italic', fontWeight: 600 }}>
+                        Text message consent is optional. If you do not consent to text messages, we may contact you by email or phone.
+                      </p>
+
+                      <p style={{ fontSize: 11, color: '#888', margin: '4px 0 0', textAlign: 'center' }}>
+                        <Link to="/privacy-policy" style={{ color: '#8B0000', textDecoration: 'underline', fontWeight: 700 }}>Privacy Policy</Link>
+                        {' | '}
+                        <Link to="/sms-terms" style={{ color: '#8B0000', textDecoration: 'underline', fontWeight: 700 }}>SMS Terms &amp; Conditions</Link>
+                      </p>
+                    </div>
+
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                       <button id="submit-my-property" type="button" onClick={async () => {
+                        // One-page form (2026-12-05): the old Step 1 checks run first, in page order.
+                        if (!formData.fullName || !formData.email || !formData.propertyAddress) { showStep2ValidationError('Please fill out your name, email, and property address before submitting.', 'field-full-name'); return; }
+                        if (!isCompleteAddress(formData.propertyAddress)) { showStep2ValidationError('Please enter a complete property address including street number, city, state, and zip code. Example: 1234 Main St, Columbus, OH 43215', 'field-property-address'); return; }
+                        if (!isValidEmail(formData.email)) { showStep2ValidationError('Please enter a valid email address. Example: name@email.com', 'field-email'); return; }
+                        if (!formData.deedOwner) { showStep2ValidationError('Please let us know if you are the current deed owner.', 'field-deed-owner'); return; }
+                        if (!formData.otherDeedHolder) { showStep2ValidationError('Please let us know if there is anyone else on the deed or title.', 'field-other-deed-holder'); return; }
+                        if (formData.otherDeedHolder === 'Yes' && (!formData.otherDeedHolderName.trim() || !formData.otherDeedHolderRelationship)) { showStep2ValidationError('Please enter the other deed holder’s name and relationship.', 'field-other-deed-holder'); return; }
+                        if (formData.otherDeedHolder === 'Yes' && formData.otherDeedHolderRelationship === 'Other' && !formData.otherDeedHolderRelationshipOther.trim()) { showStep2ValidationError('Please briefly describe the other deed holder’s relationship.', 'field-other-deed-holder'); return; }
+                        if (!formData.includeAdditionalPerson) { showStep2ValidationError('Please let us know if there is anyone else you would like us to include in conversations about the property.', 'field-additional-person'); return; }
+                        if (formData.includeAdditionalPerson === 'Yes' && (!formData.additionalPersonName.trim() || !formData.additionalPersonRelationship)) { showStep2ValidationError('Please enter the additional person’s name and relationship.', 'field-additional-person'); return; }
+                        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonRelationship === 'Other' && !formData.additionalPersonRelationshipOther.trim()) { showStep2ValidationError('Please briefly describe the additional person’s relationship.', 'field-additional-person'); return; }
+                        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonPhone && !isValidPhone(formData.additionalPersonPhone)) { showStep2ValidationError('Please enter a valid phone number for the additional person, or leave it blank.', 'field-additional-person'); return; }
+                        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonEmail && !isValidEmail(formData.additionalPersonEmail)) { showStep2ValidationError('Please enter a valid email address for the additional person, or leave it blank.', 'field-additional-person'); return; }
+                        if (!formData.bedrooms || !formData.bathrooms || !formData.squareFootage || !formData.lotSize) { showStep2ValidationError('Please fill out bedrooms, bathrooms, square footage, and lot size.', 'field-bedrooms'); return; }
+                        if (!formData.storyCount || !formData.propertyStyle || !formData.exteriorMaterial) { showStep2ValidationError('Please select the number of stories, property style, and main exterior material. “Not sure” is acceptable.', 'field-stories'); return; }
+                        if (formData.propertyStyle === 'Other' && !formData.propertyStyleOther.trim()) { showStep2ValidationError('Please briefly describe the property style since you selected Other.', 'field-property-style'); return; }
+                        if (['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) && !formData.exteriorMaterialDetails.trim()) { showStep2ValidationError('Please briefly describe the exterior materials.', 'field-exterior-material'); return; }
+                        if (!formData.garageType) { showStep2ValidationError('Please let us know whether the property has a garage or carport.', 'field-garage'); return; }
                         if (formData.situation.length === 0) { showStep2ValidationError('Please select at least one situation before submitting.', 'field-situation'); return; }
                         if (formData.situation.includes('Other') && (!formData.otherDescription || formData.otherDescription.trim() === '')) {
                           showStep2ValidationError('Please describe your situation since you selected "Other".', 'field-other-description');
@@ -1472,10 +1410,8 @@ const App = () => {
                       }} disabled={submitStatus === 'submitting'} className='submit-btn' style={{ width: '100%', background: submitStatus === 'submitting' ? '#aaa' : '#8B0000', color: '#fff', padding: '18px', borderRadius: 999, fontWeight: 900, fontSize: 18, border: 'none', cursor: submitStatus === 'submitting' ? 'not-allowed' : 'pointer', textTransform: 'uppercase', letterSpacing: 1 }}>
                         {submitStatus === 'submitting' ? 'Submitting...' : 'Submit My Property →'}
                       </button>
-                     <button type="button" onClick={() => { setStep(1); setTimeout(() => { document.getElementById('property-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }} style={{ background: 'transparent', border: 'none', color: '#666', fontSize: 16, fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>← Back to Step 1</button>
                     </div>
                   </div>
-                )}
                 </div>
               )}
             </form>
