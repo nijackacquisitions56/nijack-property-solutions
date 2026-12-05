@@ -1249,7 +1249,9 @@ const App = () => {
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Overall Property Condition</p>
                       <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>A few quick answers help us understand the property before we follow up.</p>
 
-                      <div id="field-lived-last-12-months" style={{ marginBottom: 20, scrollMarginTop: 110 }}>
+                      {/* Lived-there asked only when occupancy doesn't already answer it (redundancy fix, 2026-12-05) */}
+                      {formData.occupancyStatus !== 'Owner Occupied' && (
+                      <div id="field-lived-last-12-months" style={{ scrollMarginTop: 110 }}>
                         <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>* Have you personally lived in the property at any time during the last 12 months?</label>
                         <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
                           {['Yes', 'No', 'Not Sure'].map((opt) => (
@@ -1257,15 +1259,8 @@ const App = () => {
                           ))}
                         </div>
                       </div>
-
-                      <div id="field-livability" style={{ scrollMarginTop: 110 }}>
-                        <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>* Is the property currently livable?</label>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10 }}>
-                          {['Yes', 'Yes, but repairs are needed', 'No', 'Not Sure'].map((opt) => (
-                            <button key={opt} type="button" onClick={() => setFormData({ ...formData, livability: formData.livability === opt ? '' : opt })} className='pref-btn' style={{ padding: '10px 8px', borderRadius: 8, border: formData.livability === opt ? '2px solid #8B0000' : '2px solid #d0c8b8', background: formData.livability === opt ? '#8B0000' : '#fff', color: formData.livability === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
-                          ))}
-                        </div>
-                      </div>
+                      )}
+                      {/* "Is the property currently livable?" REMOVED 2026-12-05 — it duplicated the overall-condition question. */}
                     </div>
 
                     {/* Property Condition Questions */}
@@ -1314,8 +1309,6 @@ const App = () => {
 
                     {(() => {
                       const issueAnswers = [
-                        formData.livability === 'Yes, but repairs are needed',
-                        formData.livability === 'No',
                         ['Livable but mostly original (grandma house)', 'Mostly original condition', 'Needs significant repairs but is livable', 'Fire or major water damage', 'Vacant or boarded'].includes(formData.overallCondition),
                         ['Has leaks', 'Needs repair', 'Needs full replacement'].includes(formData.roofCondition),
                         ['Needs repair', 'Not working', 'No central HVAC'].includes(formData.hvacCondition),
@@ -1515,12 +1508,8 @@ const App = () => {
                           return;
                         }
 
-                        if (!formData.livedThereLast12Months) {
+                        if (formData.occupancyStatus !== 'Owner Occupied' && !formData.livedThereLast12Months) {
                           showStep2ValidationError('Please let us know whether you have personally lived in the property during the last 12 months.', 'field-lived-last-12-months');
-                          return;
-                        }
-                        if (!formData.livability) {
-                          showStep2ValidationError('Please let us know whether the property is currently livable.', 'field-livability');
                           return;
                         }
 
@@ -1565,8 +1554,6 @@ const App = () => {
                         }
 
                         const conditionDetailsRequired = [
-                          formData.livability === 'Yes, but repairs are needed',
-                          formData.livability === 'No',
                           ['Livable but mostly original (grandma house)', 'Mostly original condition', 'Needs significant repairs but is livable', 'Fire or major water damage', 'Vacant or boarded'].includes(formData.overallCondition),
                           ['Has leaks', 'Needs repair', 'Needs full replacement'].includes(formData.roofCondition),
                           ['Needs repair', 'Not working', 'No central HVAC'].includes(formData.hvacCondition),
