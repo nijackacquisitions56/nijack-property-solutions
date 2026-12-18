@@ -48,10 +48,10 @@ const App = () => {
     if (f.includeAdditionalPerson === 'Yes' && f.additionalPersonRelationship === 'Other' && !f.additionalPersonRelationshipOther.trim()) return need('Please describe the additional person relationship.', 'field-additional-person');
     if (f.includeAdditionalPerson === 'Yes' && f.additionalPersonPhone && !isValidPhone(f.additionalPersonPhone)) return need('Please enter a valid phone number for the additional person.', 'field-additional-person');
   }
-  else if (formStep === 5) { if (!f.timeline) return need('Please choose how soon you would want to be done with the property.', 'field-timeline'); }
-  else if (formStep === 6) { if (!f.priceExpectation.trim()) return need('Please enter the cash amount you want to walk away with, or choose I do not know yet.', 'field-price'); }
-  else if (formStep === 7) { if (!f.readyToDecide) return need('Please let us know if you are ready to make a yes or no decision.', 'field-ready-to-decide'); }
-  else if (formStep === 8) {
+  else if (formStep === 6) { if (!f.timeline) return need('Please choose how soon you would want to be done with the property.', 'field-timeline'); }
+  else if (formStep === 7) { if (!f.priceExpectation.trim()) return need('Please enter the cash amount you want to walk away with, or choose I do not know yet.', 'field-price'); }
+  else if (formStep === 8) { if (!f.readyToDecide) return need('Please let us know if you are ready to make a yes or no decision.', 'field-ready-to-decide'); }
+  else if (formStep === 5) {
     if (f.situation.length === 0) return need('Please select at least one situation that applies.', 'field-situation');
     if (f.situation.includes('Other') && !f.otherDescription.trim()) return need('Please describe your situation since you selected Other.', 'field-other-description');
   }
@@ -145,7 +145,7 @@ const App = () => {
       case 'field-email':
         return formData.email !== '';
       case 'field-property-address':
-        return formData.propertyAddress !== '';
+        return isCompleteAddress(formData.propertyAddress);
       case 'field-deed-owner':
         return formData.deedOwner !== '';
       case 'field-other-deed-holder':
@@ -830,7 +830,7 @@ const App = () => {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
                     {/* Situation */}
-                    <div id="field-situation" style={{ display: formStep === 8 ? '' : 'none', background: '#222222', padding: '24px', borderRadius: 16, border: '1px solid #444', scrollMarginTop: 110 }}>
+                    <div id="field-situation" style={{ display: formStep === 5 ? '' : 'none', background: '#222222', padding: '24px', borderRadius: 16, border: '1px solid #444', scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#C9A84C', marginBottom: 16, textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, textAlign: 'center' }}>* What is the situation? (Check all that apply)</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                         {situations.map((sit) => {
@@ -848,7 +848,7 @@ const App = () => {
                     </div>
 
                     {formData.situation.includes('Other') && (
-                      <input id="field-other-description" type="text" hidden={formStep !== 8} placeholder="PLEASE DESCRIBE SITUATION..." value={formData.otherDescription} onChange={e => setFormData({...formData, otherDescription: e.target.value})} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700, boxSizing: 'border-box' }} />
+                      <input id="field-other-description" type="text" hidden={formStep !== 5} placeholder="PLEASE DESCRIBE SITUATION..." value={formData.otherDescription} onChange={e => setFormData({...formData, otherDescription: e.target.value})} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700, boxSizing: 'border-box' }} />
                     )}
 
                     {/* Property Occupancy */}
@@ -1009,7 +1009,7 @@ const App = () => {
                     </div>
 
                     {/* Timeline */}
-                    <div id="field-timeline" style={{ display: formStep === 5 ? '' : 'none', scrollMarginTop: 110 }}>
+                    <div id="field-timeline" style={{ display: formStep === 6 ? '' : 'none', scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* If the numbers worked, how soon would you want to be done with the property?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
           {[{ label: 'ASAP', value: 'Immediately' }, { label: '30 days', value: '1 Month' }, { label: '60-90 days', value: '30-90 Days' }, { label: 'Just exploring', value: 'Just curious' }].map((t) => { const isSelected = formData.timeline === t.value; return (<button key={t.value} type="button" onClick={() => setFormData({ ...formData, timeline: isSelected ? '' : t.value })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f5', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t.label}</button>); })}
@@ -1017,14 +1017,14 @@ const App = () => {
                     </div>
 
                     {/* Price */}
-                    <div id="field-price" style={{ display: formStep === 6 ? '' : 'none', scrollMarginTop: 110 }}>
+                    <div id="field-price" style={{ display: formStep === 7 ? '' : 'none', scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Wonderful. How much cash do you want to walk away with?</label>
                       <input type="text" required placeholder="EXAMPLE: $150,000" value={formData.priceExpectation} onChange={(e) => setFormData({ ...formData, priceExpectation: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                     </div>
-      <div style={{ display: formStep === 6 ? '' : 'none' }}>
+      <div style={{ display: formStep === 7 ? '' : 'none' }}>
         <button type="button" onClick={() => setFormData({ ...formData, priceExpectation: formData.priceExpectation === "I don't know yet" ? '' : "I don't know yet" })} style={{ marginTop: 10, padding: '12px 16px', borderRadius: 8, border: formData.priceExpectation === "I don't know yet" ? '2px solid #8B0000' : '1px solid #ccc', background: formData.priceExpectation === "I don't know yet" ? '#8B0000' : '#f5f5f5', color: formData.priceExpectation === "I don't know yet" ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>I don't know yet</button>
       </div>
-      <div id="field-ready-to-decide" style={{ display: formStep === 7 ? '' : 'none', scrollMarginTop: 110 }}>
+      <div id="field-ready-to-decide" style={{ display: formStep === 8 ? '' : 'none', scrollMarginTop: 110 }}>
         <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 1 }}>* If the numbers work, are you ready to make a yes or no decision?</label>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
           {['Yes', 'No'].map((opt) => { const isSelected = formData.readyToDecide === opt; return (<button key={opt} type="button" onClick={() => setFormData({ ...formData, readyToDecide: isSelected ? '' : opt })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f5', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{opt}</button>); })}
