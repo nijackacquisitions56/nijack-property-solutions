@@ -463,9 +463,9 @@ const App = () => {
       {/* 6. 2-STEP FORM */}
       {formOpen && (
       <div onClick={() => setFormOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', zIndex: 100, overflowY: 'auto', padding: '24px 16px', boxSizing: 'border-box' }} role="dialog" aria-modal="true" aria-label="Property review form">
-        <button type="button" onClick={() => setFormOpen(false)} aria-label="Close form" style={{ position: 'fixed', top: 12, right: 12, width: 36, height: 36, borderRadius: '50%', border: 'none', background: '#fff', fontSize: 22, lineHeight: 1, cursor: 'pointer', zIndex: 101 }}>×</button>
+         
       <section className="form-section" style={{ padding: '80px 20px 60px' }}>
-        <div id="property-form" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 860, margin: '0 auto', scrollMarginTop: 110 }}>
+        <div id="property-form" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 860, margin: '0 auto', scrollMarginTop: 110, position: 'relative' }}> <button type="button" onClick={() => setFormOpen(false)} aria-label="Close form" style={{ position: 'absolute', top: 12, right: 12, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.08)', fontSize: 22, lineHeight: 1, cursor: 'pointer', zIndex: 1 }}>×</button>
           <div style={{ background: '#fff', borderRadius: 32, boxShadow: '0 8px 48px rgba(10,22,40,0.14)', border: '1px solid #e8e0d0', overflow: 'hidden' }}>
             <div style={{ background: '#C9A84C', padding: '32px 24px', textAlign: 'center' }}>
               <h2 style={{ color: '#0d0d0d', fontWeight: 900, textTransform: 'uppercase', fontSize: 'clamp(18px,4vw,26px)', letterSpacing: 2, margin: '0 0 8px' }}>Start Your Property Review</h2>
