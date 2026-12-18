@@ -27,12 +27,11 @@ const App = () => {
     plumbingCondition: '', plumbingConditionDetails: '',
     foundationCondition: '', foundationConditionDetails: '',
     overallCondition: '', overallConditionDetails: '',
-    livedThereLast12Months: '', livability: '', conditionDetails: '',
+    livability: '', conditionDetails: '',
     animalStatus: '', animalDetails: '',
     bestTimeToCall: '', preferredContact: '', otherDescription: '',
-    mortgageStatus: '', mortgagePayoff: '',
     deedOwner: '', deedOwnerNames: '', deedOwnerRelationship: '', otherDeedHolder: '', otherDeedHolderName: '', otherDeedHolderRelationship: '', otherDeedHolderRelationshipOther: '', includeAdditionalPerson: '', additionalPersonName: '', additionalPersonRelationship: '', additionalPersonRelationshipOther: '', additionalPersonPhone: '', additionalPersonEmail: '', additionalPersonDeedOwner: '', additionalPersonNotes: '', bedrooms: '', bathrooms: '', squareFootage: '', lotSize: '',
-    storyCount: '', propertyStyle: '', propertyStyleOther: '', exteriorMaterial: '', exteriorMaterialDetails: '',
+    exteriorMaterial: '', exteriorMaterialDetails: '',
     garageType: '', garageCondition: '',
     renovationsCompleted: '', renovationTypes: [], renovationDescription: '', renovationWhen: '',
     licensedContractor: '', renovationDocuments: '',
@@ -93,8 +92,6 @@ const App = () => {
         return formData.timeline !== '';
       case 'field-price':
         return formData.priceExpectation.trim() !== '';
-      case 'field-lived-last-12-months':
-        return formData.livedThereLast12Months !== '';
       case 'field-livability':
         return formData.livability !== '';
       case 'field-condition-details':
@@ -130,10 +127,6 @@ const App = () => {
         return formData.includeAdditionalPerson !== '' && (formData.includeAdditionalPerson !== 'Yes' || (formData.additionalPersonName.trim() !== '' && formData.additionalPersonRelationship !== ''));
       case 'field-bedrooms':
         return formData.bedrooms !== '' && formData.bathrooms !== '' && formData.squareFootage !== '' && formData.lotSize !== '';
-      case 'field-stories':
-        return formData.storyCount !== '';
-      case 'field-property-style':
-        return formData.propertyStyle !== '' && (formData.propertyStyle !== 'Other' || formData.propertyStyleOther.trim() !== '');
       case 'field-exterior-material':
         return formData.exteriorMaterial !== '' && (!['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) || formData.exteriorMaterialDetails.trim() !== '');
       case 'field-garage':
@@ -502,9 +495,6 @@ const App = () => {
 <input type="hidden" name="Bathrooms" value={formData.bathrooms || 'Not provided'} />
 <input type="hidden" name="Square Footage" value={formData.squareFootage || 'Not provided'} />
 <input type="hidden" name="Lot Size" value={formData.lotSize || 'Not provided'} />
-<input type="hidden" name="Number of Stories" value={formData.storyCount || 'Not provided'} />
-<input type="hidden" name="Property Style" value={formData.propertyStyle || 'Not provided'} />
-<input type="hidden" name="Property Style Details" value={formData.propertyStyleOther || 'Not applicable'} />
 <input type="hidden" name="Main Exterior Material" value={formData.exteriorMaterial || 'Not provided'} />
 <input type="hidden" name="Exterior Material Details" value={formData.exteriorMaterialDetails || 'Not applicable'} />
 <input type="hidden" name="Garage or Carport" value={formData.garageType || 'Not provided'} />
@@ -528,13 +518,10 @@ const App = () => {
 {/* SELLING TERMS */}
 <input type="hidden" name="Desired Selling Timeline" value={formData.timeline || 'Not provided'} />
 <input type="hidden" name="Price Seller Would Accept" value={formData.priceExpectation || 'Not provided'} />
-<input type="hidden" name="Mortgage or Lien Status" value={formData.mortgageStatus || 'Not provided'} />
-<input type="hidden" name="Estimated Mortgage or Lien Payoff" value={formData.mortgagePayoff || 'Not applicable'} />
 
 {/* RENOVATIONS */}
 
 {/* PROPERTY CONDITION */}
-<input type="hidden" name="Lived in Property Within Last 12 Months" value={formData.livedThereLast12Months || 'Not provided'} />
 <input type="hidden" name="Property Currently Livable" value={formData.livability || 'Not provided'} />
 <input type="hidden" name="Roof Condition" value={formData.roofCondition || 'Not provided'} />
 <input type="hidden" name="HVAC Condition" value={formData.hvacCondition || 'Not provided'} />
@@ -701,42 +688,6 @@ const App = () => {
                         <input type="text" placeholder="SQUARE FOOTAGE" value={formData.squareFootage} onChange={(e) => setFormData({ ...formData, squareFootage: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                         <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                       </div>
-
-                      <label id="field-stories" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* How many stories is the property?</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginBottom: 18 }}>
-                        {['1 Story', '1½ Stories', '2 Stories', '2½ Stories', '3+ Stories', 'Split-Level', 'Not Sure'].map((opt) => {
-                          const isSelected = formData.storyCount === opt;
-                          return (
-                            <button key={opt} type="button" onClick={() => setFormData({ ...formData, storyCount: isSelected ? '' : opt })} style={{ padding: '11px 9px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <label id="field-property-style" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Which style best describes the property?</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10, marginBottom: 18 }}>
-                        {['Ranch', 'Cape Cod', 'Colonial', 'Bungalow', 'Split-Level', 'Bi-Level', 'Tudor', 'Contemporary', 'Manufactured / Mobile Home', 'Other', 'Not Sure'].map((opt) => {
-                          const isSelected = formData.propertyStyle === opt;
-                          return (
-                            <button key={opt} type="button" onClick={() => setFormData({ ...formData, propertyStyle: isSelected ? '' : opt, propertyStyleOther: (!isSelected && opt === 'Other') ? formData.propertyStyleOther : '' })} style={{ padding: '11px 9px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {formData.propertyStyle === 'Other' && (
-                        <div style={{ marginBottom: 18 }}>
-                          <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>Please describe the property style.</label>
-                          <input
-                            type="text"
-                            placeholder="Example: Farmhouse, Victorian, duplex conversion, log home, or another style."
-                            value={formData.propertyStyleOther}
-                            onChange={(e) => setFormData({ ...formData, propertyStyleOther: e.target.value })}
-                            style={{ width: '100%', background: '#fff', border: '1px solid #ccc', borderBottom: '2px solid #8B0000', borderRadius: 8, padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }}
-                          />
-                        </div>
-                      )}
 
                       <label id="field-exterior-material" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What is the main exterior material?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10 }}>
@@ -1005,49 +956,9 @@ const App = () => {
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What price would you be comfortable accepting?</label>
                       <input type="text" required placeholder="EXAMPLE: $150,000" value={formData.priceExpectation} onChange={(e) => setFormData({ ...formData, priceExpectation: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                     </div>
-                    {/* ── MORTGAGE QUESTION ── */}
-                    <div>
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>Is there a mortgage, lien, or other balance owed on the property? <span style={{ color: '#888', fontWeight: 700 }}>(Optional)</span></label>
-                      <p style={{ fontSize: 12, color: '#8B0000', fontWeight: 700, margin: '4px 0 10px', fontStyle: 'italic' }}>
-                        Sharing this helps us come up with the most accurate offer for you.
-                      </p>
-                      <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-                        {['No — Free and Clear', 'Yes', 'Not Sure'].map((opt) => {
-                          const isSelected = formData.mortgageStatus === opt;
-                          return (
-                            <button key={opt} type="button" onClick={() => setFormData({ ...formData, mortgageStatus: isSelected ? '' : opt, mortgagePayoff: (isSelected || opt !== 'Yes') ? '' : formData.mortgagePayoff })} className='pref-btn' style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center', transition: 'all 0.15s' }}>
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {formData.mortgageStatus === 'Yes' && (
-                        <div style={{ marginTop: 12 }}>
-                          <input type="text" placeholder="HOW MUCH IS OWED? A BALLPARK IS FINE" value={formData.mortgagePayoff} onChange={(e) => setFormData({ ...formData, mortgagePayoff: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }} />
-                        </div>
-                      )}
-                    </div>
 
                     {/* Updates / Renovations REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
 
-                    {/* Seller Knowledge + Overall Condition */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
-                      <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Overall Property Condition</p>
-                      <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>A few quick answers help us understand the property before we follow up.</p>
-
-                      {/* Lived-there asked only when occupancy doesn't already answer it (redundancy fix, 2026-12-05) */}
-                      {formData.occupancyStatus !== 'Owner Occupied' && (
-                      <div id="field-lived-last-12-months" style={{ scrollMarginTop: 110 }}>
-                        <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 8, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>* Have you personally lived in the property at any time during the last 12 months?</label>
-                        <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-                          {['Yes', 'No', 'Not Sure'].map((opt) => (
-                            <button key={opt} type="button" onClick={() => setFormData({ ...formData, livedThereLast12Months: formData.livedThereLast12Months === opt ? '' : opt })} className='pref-btn' style={{ padding: '10px 8px', borderRadius: 8, border: formData.livedThereLast12Months === opt ? '2px solid #8B0000' : '2px solid #d0c8b8', background: formData.livedThereLast12Months === opt ? '#8B0000' : '#fff', color: formData.livedThereLast12Months === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
-                          ))}
-                        </div>
-                      </div>
-                      )}
-                      {/* "Is the property currently livable?" REMOVED 2026-12-05 — it duplicated the overall-condition question. */}
-                    </div>
 
                     {/* Property Condition Questions */}
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
@@ -1268,8 +1179,7 @@ const App = () => {
                         if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonPhone && !isValidPhone(formData.additionalPersonPhone)) { showStep2ValidationError('Please enter a valid phone number for the additional person, or leave it blank.', 'field-additional-person'); return; }
                         if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonEmail && !isValidEmail(formData.additionalPersonEmail)) { showStep2ValidationError('Please enter a valid email address for the additional person, or leave it blank.', 'field-additional-person'); return; }
                         if (!formData.bedrooms || !formData.bathrooms || !formData.squareFootage || !formData.lotSize) { showStep2ValidationError('Please fill out bedrooms, bathrooms, square footage, and lot size.', 'field-bedrooms'); return; }
-                        if (!formData.storyCount || !formData.propertyStyle || !formData.exteriorMaterial) { showStep2ValidationError('Please select the number of stories, property style, and main exterior material. “Not sure” is acceptable.', 'field-stories'); return; }
-                        if (formData.propertyStyle === 'Other' && !formData.propertyStyleOther.trim()) { showStep2ValidationError('Please briefly describe the property style since you selected Other.', 'field-property-style'); return; }
+                        if (!formData.exteriorMaterial) { showStep2ValidationError('Please select the main exterior material. “Not sure” is acceptable.', 'field-exterior-material'); return; }
                         if (['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) && !formData.exteriorMaterialDetails.trim()) { showStep2ValidationError('Please briefly describe the exterior materials.', 'field-exterior-material'); return; }
                         if (!formData.garageType) { showStep2ValidationError('Please let us know whether the property has a garage or carport.', 'field-garage'); return; }
                         if (formData.situation.length === 0) { showStep2ValidationError('Please select at least one situation before submitting.', 'field-situation'); return; }
@@ -1316,11 +1226,6 @@ const App = () => {
                         }
                         if (!formData.priceExpectation || formData.priceExpectation.trim() === '') {
                           showStep2ValidationError('Please enter a price you would be comfortable accepting.', 'field-price');
-                          return;
-                        }
-
-                        if (formData.occupancyStatus !== 'Owner Occupied' && !formData.livedThereLast12Months) {
-                          showStep2ValidationError('Please let us know whether you have personally lived in the property during the last 12 months.', 'field-lived-last-12-months');
                           return;
                         }
 
