@@ -36,7 +36,7 @@ const App = () => {
   const need = (msg, target) => { showStep2ValidationError(msg, target); return false; };
   if (formStep === 1) { if (!f.fullName.trim()) return need('Please enter your full name to continue.', 'field-full-name'); }
   else if (formStep === 2) { if (!isValidPhone(f.phone)) return need('Please enter a valid phone number (at least 10 digits) to continue.', 'field-phone'); }
-  else if (formStep === 3) { if (!isCompleteAddress(f.propertyAddress)) return need('Please enter a complete property address, including city, state and ZIP, to continue.', 'field-property-address'); }
+  else if (formStep === 3) { if (!isCompleteAddress(f.propertyAddress)) return need('Please enter your full address', 'field-property-address'); }
   else if (formStep === 4) {
     if (!f.deedOwner) return need('Please let us know if you are the current deed owner or titleholder.', 'field-deed-owner');
     if ((f.deedOwner === 'No' || f.deedOwner === 'Not Sure') && !f.deedOwnerRelationship.trim()) return need('Please tell us your relationship to the property.', 'field-deed-owner');
@@ -1295,7 +1295,7 @@ const App = () => {
                         
                         if (!formData.fullName.trim()) { showStep2ValidationError('Please enter your full name to continue.', 'field-full-name'); return; }
         if (!isValidPhone(formData.phone)) { showStep2ValidationError('Please enter a valid phone number (at least 10 digits).', 'field-phone'); return; }
-        if (!isCompleteAddress(formData.propertyAddress)) { showStep2ValidationError('Please enter a complete property address, including city, state and ZIP.', 'field-property-address'); return; }
+        if (!isCompleteAddress(formData.propertyAddress)) { showStep2ValidationError('Please enter your full address', 'field-property-address'); return; }
         if (!formData.deedOwner) { showStep2ValidationError('Please let us know if you are the current deed owner or titleholder.', 'field-deed-owner'); return; }
         if ((formData.deedOwner === 'No' || formData.deedOwner === 'Not Sure') && !formData.deedOwnerRelationship.trim()) { showStep2ValidationError('Please tell us your relationship to the property.', 'field-deed-owner'); return; }
         if (!formData.otherDeedHolder) { showStep2ValidationError('Please let us know if there is anyone else on the deed or title.', 'field-other-deed-holder'); return; }
