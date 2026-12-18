@@ -7,10 +7,10 @@ const App = () => {
 
   const [errors, setErrors] = useState({});
   const [validationTarget, setValidationTarget] = useState('');
-  const [submitStatus, setSubmitStatus] = useState('idle'); // idle | submitting | error
+  const [submitStatus, setSubmitStatus] = useState('idle'); const [formStep, setFormStep] = useState(1); // idle | submitting | error // Short-form preview (2026-12-17): one question per screen, 9 steps.
   const [formData, setFormData] = useState({
     fullName: '', phone: '', email: '', propertyAddress: '',
-    situation: [], additionalNotes: '', timeline: '', priceExpectation: '',
+    situation: [], additionalNotes: '', timeline: '', priceExpectation: '', readyToDecide: '',
     smsConsentTransactional: false,
     roofCondition: '', roofConditionDetails: '',
     hvacCondition: '', hvacConditionDetails: '',
@@ -31,6 +31,39 @@ const App = () => {
     leaseEnd: '', tenantCurrent: '', deliveryStatus: '', vacantByClosing: '', vacantByClosingDetails: ''
   });
 
+  const shortFormGoNext = () => {
+  const f = formData;
+  const need = (msg, target) => { showStep2ValidationError(msg, target); return false; };
+  if (formStep === 1) { if (!f.fullName.trim()) return need('Please enter your full name to continue.', 'field-full-name'); }
+  else if (formStep === 2) { if (!isValidPhone(f.phone)) return need('Please enter a valid phone number (at least 10 digits) to continue.', 'field-phone'); }
+  else if (formStep === 3) { if (!isCompleteAddress(f.propertyAddress)) return need('Please enter a complete property address, including city, state and ZIP, to continue.', 'field-property-address'); }
+  else if (formStep === 4) {
+    if (!f.deedOwner) return need('Please let us know if you are the current deed owner or titleholder.', 'field-deed-owner');
+    if ((f.deedOwner === 'No' || f.deedOwner === 'Not Sure') && !f.deedOwnerRelationship.trim()) return need('Please tell us your relationship to the property.', 'field-deed-owner');
+    if (!f.otherDeedHolder) return need('Please let us know if there is anyone else on the deed or title.', 'field-other-deed-holder');
+    if (f.otherDeedHolder === 'Yes' && (!f.otherDeedHolderName.trim() || !f.otherDeedHolderRelationship)) return need('Please add the other deed holder name and relationship.', 'field-other-deed-holder');
+    if (f.otherDeedHolder === 'Yes' && f.otherDeedHolderRelationship === 'Other' && !f.otherDeedHolderRelationshipOther.trim()) return need('Please describe the other deed holder relationship.', 'field-other-deed-holder');
+    if (!f.includeAdditionalPerson) return need('Please let us know if there is anyone else to include in conversations about the property.', 'field-additional-person');
+    if (f.includeAdditionalPerson === 'Yes' && (!f.additionalPersonName.trim() || !f.additionalPersonRelationship)) return need('Please add the additional person name and relationship.', 'field-additional-person');
+    if (f.includeAdditionalPerson === 'Yes' && f.additionalPersonRelationship === 'Other' && !f.additionalPersonRelationshipOther.trim()) return need('Please describe the additional person relationship.', 'field-additional-person');
+    if (f.includeAdditionalPerson === 'Yes' && f.additionalPersonPhone && !isValidPhone(f.additionalPersonPhone)) return need('Please enter a valid phone number for the additional person.', 'field-additional-person');
+  }
+  else if (formStep === 5) { if (!f.timeline) return need('Please choose how soon you would want to be done with the property.', 'field-timeline'); }
+  else if (formStep === 6) { if (!f.priceExpectation.trim()) return need('Please enter the cash amount you want to walk away with, or choose I do not know yet.', 'field-price'); }
+  else if (formStep === 7) { if (!f.readyToDecide) return need('Please let us know if you are ready to make a yes or no decision.', 'field-ready-to-decide'); }
+  else if (formStep === 8) {
+    if (f.situation.length === 0) return need('Please select at least one situation that applies.', 'field-situation');
+    if (f.situation.includes('Other') && !f.otherDescription.trim()) return need('Please describe your situation since you selected Other.', 'field-other-description');
+  }
+  else if (formStep === 9) {
+    if (!f.overallCondition) return need('Please select the option that best describes the property today.', 'field-overallCondition');
+    if (f.overallCondition === 'Other / Explain' && !f.overallConditionDetails.trim()) return need('Please briefly explain the overall property condition.', 'field-overallCondition');
+  }
+  setErrors((current) => ({ ...current, step2: '' }));
+  setValidationTarget('');
+  setFormStep((s) => Math.min(9, s + 1));
+  document.getElementById('property-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
   const situations = ['Probate','Inherited','Divorce','Foreclosure','Tax Delinquent','Code Violations','Fire / Water Damage','Needs Repairs','Tired Landlord','Problem Tenant','Expired Listing','Relocating','Health / Medical','Financial Hardship','Trust','Considering My Options','Other'];
 
   const renovationOptions = ['Roof','HVAC (Heating & Cooling)','Plumbing','Electrical','Kitchen','Bathrooms','Windows','Flooring','Foundation','Other'];
@@ -187,7 +220,7 @@ const App = () => {
     { key: 'overallCondition', label: 'Which Best Describes the Property Today?', required: true, options: ['Not sure','Fully updated / move-in ready','Livable with some updates','Livable but mostly original (grandma house)','Mostly original condition','Needs significant repairs but is livable','Fire or major water damage','Vacant or boarded','Other / Explain'] },
   ];
 
-  const visibleRepairOptions = repairOptions; // Renovations moved to the Jotforms 2026-12-05: every condition question always shows.
+  const visibleRepairOptions = repairOptions.filter((r) => r.key === 'overallCondition'); // Renovations moved to the Jotforms 2026-12-05: every condition question always shows.
 
 
 
@@ -451,7 +484,7 @@ const App = () => {
       </section>
 
 
-      {/* 6. 2-STEP FORM */}
+      {/* 6. SHORT FORM — 9 steps, preview only (2026-12-17) */}
       <section className="form-section" style={{ padding: '80px 20px 60px' }}>
         <div id="property-form" style={{ maxWidth: 860, margin: '0 auto', scrollMarginTop: 110 }}>
           <div style={{ background: '#fff', borderRadius: 32, boxShadow: '0 8px 48px rgba(10,22,40,0.14)', border: '1px solid #e8e0d0', overflow: 'hidden' }}>
@@ -516,6 +549,7 @@ const App = () => {
 {/* SELLING TERMS */}
 <input type="hidden" name="Desired Selling Timeline" value={formData.timeline || 'Not provided'} />
 <input type="hidden" name="Price Seller Would Accept" value={formData.priceExpectation || 'Not provided'} />
+  <input type="hidden" name="Ready to Make a Decision" value={formData.readyToDecide || 'Not provided'} />
 <input type="hidden" name="Mortgage or Lien Status" value={formData.mortgageStatus || 'Not provided'} />
 <input type="hidden" name="Estimated Mortgage or Lien Payoff" value={formData.mortgagePayoff || 'Not applicable'} />
 
@@ -557,7 +591,7 @@ const App = () => {
                   </p>
                   <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 14, padding: '16px 18px', maxWidth: 560, margin: '0 auto' }}>
                     <p style={{ color: '#555', fontSize: 13, lineHeight: 1.6, fontWeight: 700, margin: 0 }}>
-                      Have photos or additional information you'd like us to consider? Simply reply to your confirmation email and we'll include it as part of your property review.
+                      Have photos or additional information you'd like us to consider? Simply reply when we reach out to you and we'll include it as part of your property review.
                     </p>
                   </div>
                   <p style={{ color: '#777', fontSize: 13, lineHeight: 1.7, maxWidth: 620, margin: '20px auto 0', fontWeight: 600 }}>
@@ -569,15 +603,16 @@ const App = () => {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                     <p style={{ color: '#555', fontSize: 14, textAlign: 'center', margin: '0 0 8px', fontWeight: 600 }}>No obligation. No pressure. Just explore your options.</p>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                      <input id="field-full-name" type="text" required placeholder="FULL NAME" className="form-input" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                      <input type="tel" placeholder="PHONE NUMBER (OPTIONAL)" className="form-input" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-full-name" type="text" required hidden={formStep !== 1} placeholder="FULL NAME" className="form-input" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-phone" type="tel" hidden={formStep !== 2} placeholder="PHONE NUMBER" className="form-input" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-                      <input id="field-email" type="email" required placeholder="EMAIL ADDRESS" className="form-input" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
-                      <input id="field-property-address" type="text" required placeholder="FULL ADDRESS" className="form-input" value={formData.propertyAddress} onChange={(e) => setFormData({ ...formData, propertyAddress: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-email" type="email" hidden={true} placeholder="EMAIL ADDRESS" className="form-input" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
+                      <input id="field-property-address" type="text" required hidden={formStep !== 3} placeholder="FULL ADDRESS" className="form-input" value={formData.propertyAddress} onChange={(e) => setFormData({ ...formData, propertyAddress: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                     </div>
-                    <div>
-  <label id="field-deed-owner" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Are you the current deed owner / titleholder?</label>
+      <div style={{ display: formStep === 4 ? '' : 'none' }}>
+      <div>
+        <label id="field-deed-owner" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Are you the current deed owner / titleholder?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                         {['Yes', 'No', 'Not Sure'].map((opt) => {
                           const isSelected = formData.deedOwner === opt;
@@ -595,9 +630,11 @@ const App = () => {
                       )}
                     </div>
 
-                    {/* Q2: another deed/title holder? (Nicole's two-question ownership flow, 2026-12-05) */}
-                    <div>
-                      <label id="field-other-deed-holder" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Is there anyone else on the deed or title?</label>
+                    </div>
+      {/* Q2: another deed/title holder? (Nicole's two-question ownership flow, 2026-12-05) */}
+      <div style={{ display: formStep === 4 ? '' : 'none' }}>
+      <div>
+        <label id="field-other-deed-holder" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Is there anyone else on the deed or title?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => {
                           const isSelected = formData.otherDeedHolder === opt;
@@ -630,8 +667,9 @@ const App = () => {
                       )}
                     </div>
 
-                    {/* Additional Person — required to answer (Nicole, 2026-12-05) */}
-                    <div id="field-additional-person" style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
+                    </div>
+      {/* Additional Person — required to answer (Nicole, 2026-12-05) */}
+                    <div id="field-additional-person" style={{ display: formStep === 4 ? '' : 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>
                         * Is there anyone else you would like us to include in conversations about the property?
                       </label>
@@ -678,7 +716,7 @@ const App = () => {
                       )}
                     </div>
 
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
+                    <div style={{ display: 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Property Description</p>
                       <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 18px', fontWeight: 700 }}>Please answer based on what you know about the property. “Not sure” is always acceptable.</p>
 
@@ -751,7 +789,7 @@ const App = () => {
                       )}
                     </div>
 
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
+                    <div style={{ display: 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
                       <label id="field-garage" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Does the property have a garage or carport?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
                         {['No', '1-Car Attached Garage', '2-Car Attached Garage', '3+ Car Attached Garage', '1-Car Detached Garage', '2-Car Detached Garage', '3+ Car Detached Garage', 'Carport', 'Garage and Carport', 'Not Sure'].map((opt) => {
@@ -792,7 +830,7 @@ const App = () => {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
 
                     {/* Situation */}
-                    <div id="field-situation" style={{ background: '#222222', padding: '24px', borderRadius: 16, border: '1px solid #444', scrollMarginTop: 110 }}>
+                    <div id="field-situation" style={{ display: formStep === 8 ? '' : 'none', background: '#222222', padding: '24px', borderRadius: 16, border: '1px solid #444', scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#C9A84C', marginBottom: 16, textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, textAlign: 'center' }}>* What is the situation? (Check all that apply)</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                         {situations.map((sit) => {
@@ -810,11 +848,11 @@ const App = () => {
                     </div>
 
                     {formData.situation.includes('Other') && (
-                      <input id="field-other-description" type="text" placeholder="PLEASE DESCRIBE SITUATION..." value={formData.otherDescription} onChange={e => setFormData({...formData, otherDescription: e.target.value})} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700, boxSizing: 'border-box' }} />
+                      <input id="field-other-description" type="text" hidden={formStep !== 8} placeholder="PLEASE DESCRIBE SITUATION..." value={formData.otherDescription} onChange={e => setFormData({...formData, otherDescription: e.target.value})} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700, boxSizing: 'border-box' }} />
                     )}
 
                     {/* Property Occupancy */}
-                    <div id="field-occupancy" style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px', scrollMarginTop: 110 }}>
+                    <div id="field-occupancy" style={{ display: 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px', scrollMarginTop: 110 }}>
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Property Occupancy — Required</p>
                       <p style={{ fontSize: 12, color: '#8B0000', textAlign: 'center', margin: '0 0 20px', fontWeight: 800, lineHeight: 1.6 }}>Accurate occupancy details are essential because they affect property access, tenant or move-out considerations, and the most realistic path to closing. Please answer the follow-up question shown after your selection.</p>
 
@@ -971,29 +1009,29 @@ const App = () => {
                     </div>
 
                     {/* Timeline */}
-                    <div id="field-timeline" style={{ scrollMarginTop: 110 }}>
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What is your ideal selling timeline? <span style={{ color: '#C9A84C' }}>— Click black down arrow on right below</span></label>
-                      <div style={{ position: 'relative' }}>
-                        <select value={formData.timeline} onChange={(e) => setFormData({ ...formData, timeline: e.target.value })} style={selectStyle}>
-                          <option value="">Select timeline here...</option>
-                          <option value="Immediately">Immediately (ASAP)</option>
-                          <option value="1-2 Weeks">Within 1-2 Weeks</option>
-                          <option value="1 Month">Within a Month</option>
-                          <option value="30-90 Days">30-90 Days</option>
-                          <option value="90-180 Days">90-180 Days</option>
-                          <option value="180 Days+">180 Days+</option>
-                          <option value="Just curious">Just exploring my options</option>
-                        </select>
-                        <div style={{ position: 'absolute', right: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', fontSize: 20, fontWeight: 900 }}>▼</div>
-                      </div>
+                    <div id="field-timeline" style={{ display: formStep === 5 ? '' : 'none', scrollMarginTop: 110 }}>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* If the numbers worked, how soon would you want to be done with the property?</label>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
+          {[{ label: 'ASAP', value: 'Immediately' }, { label: '30 days', value: '1 Month' }, { label: '60-90 days', value: '30-90 Days' }, { label: 'Just exploring', value: 'Just curious' }].map((t) => { const isSelected = formData.timeline === t.value; return (<button key={t.value} type="button" onClick={() => setFormData({ ...formData, timeline: isSelected ? '' : t.value })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f5', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{t.label}</button>); })}
+        </div>
                     </div>
 
                     {/* Price */}
-                    <div id="field-price" style={{ scrollMarginTop: 110 }}>
-                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What price would you be comfortable accepting?</label>
+                    <div id="field-price" style={{ display: formStep === 6 ? '' : 'none', scrollMarginTop: 110 }}>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Wonderful. How much cash do you want to walk away with?</label>
                       <input type="text" required placeholder="EXAMPLE: $150,000" value={formData.priceExpectation} onChange={(e) => setFormData({ ...formData, priceExpectation: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                     </div>
-                    {/* ── MORTGAGE QUESTION ── */}
+      <div style={{ display: formStep === 6 ? '' : 'none' }}>
+        <button type="button" onClick={() => setFormData({ ...formData, priceExpectation: formData.priceExpectation === "I don't know yet" ? '' : "I don't know yet" })} style={{ marginTop: 10, padding: '12px 16px', borderRadius: 8, border: formData.priceExpectation === "I don't know yet" ? '2px solid #8B0000' : '1px solid #ccc', background: formData.priceExpectation === "I don't know yet" ? '#8B0000' : '#f5f5f5', color: formData.priceExpectation === "I don't know yet" ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>I don't know yet</button>
+      </div>
+      <div id="field-ready-to-decide" style={{ display: formStep === 7 ? '' : 'none', scrollMarginTop: 110 }}>
+        <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 1 }}>* If the numbers work, are you ready to make a yes or no decision?</label>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
+          {['Yes', 'No'].map((opt) => { const isSelected = formData.readyToDecide === opt; return (<button key={opt} type="button" onClick={() => setFormData({ ...formData, readyToDecide: isSelected ? '' : opt })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f5', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{opt}</button>); })}
+        </div>
+      </div>
+      {/* ── MORTGAGE QUESTION ── */}
+      <div style={{ display: 'none' }}>
                     <div>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>Is there a mortgage, lien, or other balance owed on the property? <span style={{ color: '#888', fontWeight: 700 }}>(Optional)</span></label>
                       <p style={{ fontSize: 12, color: '#8B0000', fontWeight: 700, margin: '4px 0 10px', fontStyle: 'italic' }}>
@@ -1016,10 +1054,11 @@ const App = () => {
                       )}
                     </div>
 
-                    {/* Updates / Renovations REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
+                    </div>
+      {/* Updates / Renovations REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
 
                     {/* Seller Knowledge + Overall Condition */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
+      <div style={{ display: 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Overall Property Condition</p>
                       <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>A few quick answers help us understand the property before we follow up.</p>
 
@@ -1038,7 +1077,7 @@ const App = () => {
                     </div>
 
                     {/* Property Condition Questions */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
+      <div style={{ display: formStep === 9 ? '' : 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px' }}>
                       <p style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Current Property Condition</p>
                       <p style={{ fontSize: 12, color: '#555', fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px', fontWeight: 700 }}>Please answer each question — "Not Sure" is always acceptable.</p>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -1092,7 +1131,7 @@ const App = () => {
                       ];
                       return issueAnswers.some(Boolean);
                     })() && (
-                      <div id="field-condition-details" style={{ scrollMarginTop: 110 }}>
+                      <div id="field-condition-details" style={{ display: formStep === 9 ? '' : 'none', scrollMarginTop: 110 }}>
                         <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Please tell us a little more about the property's condition.</label>
                         <p style={{ fontSize: 12, color: '#555', margin: '0 0 8px', fontWeight: 700, fontStyle: 'italic' }}>A sentence or two is enough.</p>
                         <textarea rows={4} placeholder="Example: Roof leaks near the chimney. Furnace works but A/C does not. Basement gets water after heavy rain. Kitchen and bathrooms are original." value={formData.conditionDetails} onChange={(e) => setFormData({ ...formData, conditionDetails: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontFamily: 'inherit', lineHeight: 1.6, boxSizing: 'border-box' }} />
@@ -1102,13 +1141,15 @@ const App = () => {
                     {/* Pets / Animals REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
 
                     {/* Anything Else */}
+      <div style={{ display: 'none' }}>
                     <div style={{ scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>Is there anything else you'd like us to know about the property? <span style={{ color: '#888', fontWeight: 700 }}>(Optional)</span></label>
                       <textarea rows={4} placeholder="Example: Access instructions, title concerns, unique features, utilities turned off, or anything else that would help us understand the property." value={formData.additionalNotes} onChange={(e) => setFormData({ ...formData, additionalNotes: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontFamily: 'inherit', lineHeight: 1.6, boxSizing: 'border-box' }} />
                     </div>
 
-                    {/* ── NEW: Best Time to Call + Preferred Contact ── */}
-                    <div id="field-contact-preferences" style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px', scrollMarginTop: 110 }}>
+                    </div>
+      {/* ── NEW: Best Time to Call + Preferred Contact ── */}
+                    <div id="field-contact-preferences" style={{ display: 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px', scrollMarginTop: 110 }}>
                       <p className='contact-pref-title' style={{ fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', fontSize: 13, letterSpacing: 1, margin: '0 0 6px', textAlign: 'center' }}>Contact Preferences</p>
                       <p className='contact-pref-sub' style={{ fontSize: 12, color: '#333', fontStyle: 'italic', textAlign: 'center', margin: '0 0 4px', fontWeight: 700 }}>This helps us follow up the right way after reviewing your property information.</p>
                       <p className='contact-pref-helper' style={{ fontSize: 12, color: '#333', fontWeight: 600, fontStyle: 'italic', textAlign: 'center', margin: '0 0 20px' }}>If you prefer a call or text, please include your phone number so we can follow up the way you requested.</p>
@@ -1164,7 +1205,15 @@ const App = () => {
                     </div>
                     {/* ── END NEW SECTION ── */}
 
-                    {/* Wholesaler Disclosure */}
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+        <p style={{ color: '#555', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 1, margin: 0 }}>Step {formStep} of 9</p>
+        <div style={{ display: 'flex', gap: 12, width: '100%' }}>
+          {formStep > 1 && (<button type="button" onClick={() => { setErrors((c) => ({ ...c, step2: '' })); setValidationTarget(''); setFormStep((s) => Math.max(1, s - 1)); document.getElementById('property-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} style={{ flex: 1, padding: '14px', borderRadius: 999, border: '2px solid #8B0000', background: '#fff', color: '#8B0000', fontWeight: 900, fontSize: 14, textTransform: 'uppercase', letterSpacing: 1, cursor: 'pointer' }}>Back</button>)}
+          {formStep < 9 && (<button type="button" onClick={shortFormGoNext} className="step-btn" style={{ flex: 2, padding: '14px', borderRadius: 999, border: '2px solid #C9A84C', background: '#8B0000', color: '#fff', fontWeight: 900, fontSize: 14, textTransform: 'uppercase', letterSpacing: 1, cursor: 'pointer' }}>Continue</button>)}
+        </div>
+      </div>
+      {/* Wholesaler Disclosure */}
+      <div style={{ display: formStep === 9 ? '' : 'none' }}>
                     <div
                       style={{
                         border: '3px solid #8B0000',
@@ -1206,7 +1255,8 @@ const App = () => {
                       </p>
                     </div>
 
-                    {/* Submit failure error */}
+                    </div>
+      {/* Submit failure error */}
                     {submitStatus === 'error' && (
                       <div style={{ background: '#fff0f0', border: '2px solid #8B0000', borderRadius: 10, padding: '12px 16px', textAlign: 'center' }}>
                         <p style={{ color: '#8B0000', fontWeight: 900, fontSize: 14, margin: 0 }}>Something went wrong submitting your information. Please try again, or email us directly at nicole@tektonpropertysolutions.com.</p>
@@ -1214,7 +1264,7 @@ const App = () => {
                     )}
 
                     {/* SMS CONSENT */}
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '16px 20px', marginTop: 4 }}>
+      <div style={{ display: formStep === 9 ? '' : 'none', background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '16px 20px', marginTop: 4 }}>
                       <p style={{ fontSize: 12, fontWeight: 900, color: '#0d0d0d', textTransform: 'uppercase', letterSpacing: 1, margin: '0 0 12px' }}>Text Message Consent</p>
 
                       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 12, cursor: 'pointer', marginBottom: 12 }}>
@@ -1240,154 +1290,33 @@ const App = () => {
                       </p>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                    <div style={{ display: formStep === 9 ? 'flex' : 'none', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                       <button id="submit-my-property" type="button" onClick={async () => {
-                        // One-page form (2026-12-05): the old Step 1 checks run first, in page order.
-                        if (!formData.fullName || !formData.email || !formData.propertyAddress) { showStep2ValidationError('Please fill out your name, email, and property address before submitting.', 'field-full-name'); return; }
-                        if (!isCompleteAddress(formData.propertyAddress)) { showStep2ValidationError('Please enter a complete property address including street number, city, state, and zip code. Example: 1234 Main St, Columbus, OH 43215', 'field-property-address'); return; }
-                        if (!isValidEmail(formData.email)) { showStep2ValidationError('Please enter a valid email address. Example: name@email.com', 'field-email'); return; }
-                        if (!formData.deedOwner) { showStep2ValidationError('Please let us know if you are the current deed owner.', 'field-deed-owner'); return; }
-                        if (!formData.otherDeedHolder) { showStep2ValidationError('Please let us know if there is anyone else on the deed or title.', 'field-other-deed-holder'); return; }
-                        if (formData.otherDeedHolder === 'Yes' && (!formData.otherDeedHolderName.trim() || !formData.otherDeedHolderRelationship)) { showStep2ValidationError('Please enter the other deed holder’s name and relationship.', 'field-other-deed-holder'); return; }
-                        if (formData.otherDeedHolder === 'Yes' && formData.otherDeedHolderRelationship === 'Other' && !formData.otherDeedHolderRelationshipOther.trim()) { showStep2ValidationError('Please briefly describe the other deed holder’s relationship.', 'field-other-deed-holder'); return; }
-                        if (!formData.includeAdditionalPerson) { showStep2ValidationError('Please let us know if there is anyone else you would like us to include in conversations about the property.', 'field-additional-person'); return; }
-                        if (formData.includeAdditionalPerson === 'Yes' && (!formData.additionalPersonName.trim() || !formData.additionalPersonRelationship)) { showStep2ValidationError('Please enter the additional person’s name and relationship.', 'field-additional-person'); return; }
-                        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonRelationship === 'Other' && !formData.additionalPersonRelationshipOther.trim()) { showStep2ValidationError('Please briefly describe the additional person’s relationship.', 'field-additional-person'); return; }
-                        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonPhone && !isValidPhone(formData.additionalPersonPhone)) { showStep2ValidationError('Please enter a valid phone number for the additional person, or leave it blank.', 'field-additional-person'); return; }
-                        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonEmail && !isValidEmail(formData.additionalPersonEmail)) { showStep2ValidationError('Please enter a valid email address for the additional person, or leave it blank.', 'field-additional-person'); return; }
-                        if (!formData.bedrooms || !formData.bathrooms || !formData.squareFootage || !formData.lotSize) { showStep2ValidationError('Please fill out bedrooms, bathrooms, square footage, and lot size.', 'field-bedrooms'); return; }
-                        if (!formData.storyCount || !formData.propertyStyle || !formData.exteriorMaterial) { showStep2ValidationError('Please select the number of stories, property style, and main exterior material. “Not sure” is acceptable.', 'field-stories'); return; }
-                        if (formData.propertyStyle === 'Other' && !formData.propertyStyleOther.trim()) { showStep2ValidationError('Please briefly describe the property style since you selected Other.', 'field-property-style'); return; }
-                        if (['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) && !formData.exteriorMaterialDetails.trim()) { showStep2ValidationError('Please briefly describe the exterior materials.', 'field-exterior-material'); return; }
-                        if (!formData.garageType) { showStep2ValidationError('Please let us know whether the property has a garage or carport.', 'field-garage'); return; }
-                        if (formData.situation.length === 0) { showStep2ValidationError('Please select at least one situation before submitting.', 'field-situation'); return; }
-                        if (formData.situation.includes('Other') && (!formData.otherDescription || formData.otherDescription.trim() === '')) {
-                          showStep2ValidationError('Please describe your situation since you selected "Other".', 'field-other-description');
-                          return;
-                        }
-                        if (!formData.occupancyStatus) {
-                          showStep2ValidationError('Please let us know whether the property is vacant or occupied before submitting.', 'field-occupancy');
-                          return;
-                        }
-                        if (formData.occupancyStatus === 'Vacant' && !formData.vacancyLength) {
-                          showStep2ValidationError('Please tell us approximately how long the property has been vacant.', 'field-vacancy-length');
-                          return;
-                        }
-                        if (formData.occupancyStatus === 'Tenant Occupied') {
-                          if (!formData.tenantCurrent) {
-                            showStep2ValidationError('Please let us know whether the tenant is current on rent.', 'field-tenant-current');
-                            return;
-                          }
-                          if (!formData.deliveryStatus) {
-                            showStep2ValidationError('Please let us know whether the property would be delivered occupied or vacant.', 'field-delivery-status');
-                            return;
-                          }
-                        }
-                        if (
-                          ['Owner Occupied', 'Occupied by Family / Other', 'Partially Occupied'].includes(formData.occupancyStatus) &&
-                          !formData.vacantByClosing
-                        ) {
-                          showStep2ValidationError('Please let us know whether the property would be vacant by closing.', 'field-vacant-by-closing');
-                          return;
-                        }
-                        if (
-                          formData.vacantByClosing === 'Other / Explain' &&
-                          !formData.vacantByClosingDetails.trim()
-                        ) {
-                          showStep2ValidationError('Please briefly explain the move-out or occupancy situation.', 'field-vacant-by-closing');
-                          return;
-                        }
-                        // Validate in the same top-to-bottom order the questions appear on the page.
-                        if (!formData.timeline) {
-                          showStep2ValidationError('Please select your ideal selling timeline before submitting.', 'field-timeline');
-                          return;
-                        }
-                        if (!formData.priceExpectation || formData.priceExpectation.trim() === '') {
-                          showStep2ValidationError('Please enter a price you would be comfortable accepting.', 'field-price');
-                          return;
-                        }
-
-                        if (formData.occupancyStatus !== 'Owner Occupied' && !formData.livedThereLast12Months) {
-                          showStep2ValidationError('Please let us know whether you have personally lived in the property during the last 12 months.', 'field-lived-last-12-months');
-                          return;
-                        }
-
-                        if (!formData.roofCondition) {
-                          showStep2ValidationError('Please select the Roof Condition before submitting.', 'field-roofCondition');
-                          return;
-                        }
-                        if (!formData.hvacCondition) {
-                          showStep2ValidationError('Please select the Heating / Cooling System condition before submitting.', 'field-hvacCondition');
-                          return;
-                        }
-                        if (!formData.electricalCondition) {
-                          showStep2ValidationError('Please select the Electrical System condition before submitting.', 'field-electricalCondition');
-                          return;
-                        }
-                        if (!formData.plumbingCondition) {
-                          showStep2ValidationError('Please select the Plumbing Condition before submitting.', 'field-plumbingCondition');
-                          return;
-                        }
-                        if (!formData.foundationCondition) {
-                          showStep2ValidationError('Please select the Foundation / Structural condition before submitting.', 'field-foundationCondition');
-                          return;
-                        }
-                        if (!formData.overallCondition) {
-                          showStep2ValidationError('Please select the Overall Property Condition before submitting.', 'field-overallCondition');
-                          return;
-                        }
-
-                        const conditionOtherFields = [
-                          ['roofCondition', 'Roof Condition'],
-                          ['hvacCondition', 'Heating / Cooling System'],
-                          ['electricalCondition', 'Electrical System'],
-                          ['plumbingCondition', 'Plumbing Condition'],
-                          ['foundationCondition', 'Foundation / Structural condition'],
-                          ['overallCondition', 'Overall Property Condition']
-                        ];
-                        for (const [key, label] of conditionOtherFields) {
-                          if (formData[key] === 'Other / Explain' && !formData[`${key}Details`].trim()) {
-                            showStep2ValidationError(`Please briefly explain the ${label} selection.`, `field-${key}`);
-                            return;
-                          }
-                        }
-
-                        const conditionDetailsRequired = [
-                          ['Livable but mostly original (grandma house)', 'Mostly original condition', 'Needs significant repairs but is livable', 'Fire or major water damage', 'Vacant or boarded'].includes(formData.overallCondition),
-                          ['Has leaks', 'Needs repair', 'Needs full replacement'].includes(formData.roofCondition),
-                          ['Needs repair', 'Not working', 'No central HVAC'].includes(formData.hvacCondition),
-                          ['Fuse box or outdated panel', 'Known electrical issues', 'Needs major electrical work'].includes(formData.electricalCondition),
-                          ['Leaks or slow drains', 'Known plumbing issues', 'Needs major plumbing work'].includes(formData.plumbingCondition),
-                          ['Water in basement or crawlspace', 'Major cracks or movement', 'Needs foundation repair'].includes(formData.foundationCondition)
-                        ].some(Boolean);
-                        if (conditionDetailsRequired && !formData.conditionDetails.trim()) {
-                          showStep2ValidationError('Please briefly describe the property condition or repairs you selected.', 'field-condition-details');
-                          return;
-                        }
-
-                        // Contact Preferences is intentionally validated last.
-                        if (!formData.preferredContact) {
-                          showStep2ValidationError('Please select your preferred contact method before submitting.', 'field-contact-preferences');
-                          return;
-                        }
-                        if (
-                          formData.preferredContact === 'Call' ||
-                          formData.preferredContact === 'Text' ||
-                          formData.preferredContact === 'No Call — Text Only'
-                        ) {
-                          if (!formData.phone.trim()) {
-                            showStep2ValidationError('Please enter your phone number since you selected ' + formData.preferredContact + ' as your preferred contact method.', 'field-contact-preferences');
-                            return;
-                          }
-                          if (!isValidPhone(formData.phone)) {
-                            showStep2ValidationError('Please enter a valid phone number (at least 10 digits).', 'field-contact-preferences');
-                            return;
-                          }
-                        }
-                        setErrors({});
-                        setSubmitStatus('submitting');
-                        const form = document.querySelector('form');
-                        const data = new FormData(form);
+                        
+                        if (!formData.fullName.trim()) { showStep2ValidationError('Please enter your full name to continue.', 'field-full-name'); return; }
+        if (!isValidPhone(formData.phone)) { showStep2ValidationError('Please enter a valid phone number (at least 10 digits).', 'field-phone'); return; }
+        if (!isCompleteAddress(formData.propertyAddress)) { showStep2ValidationError('Please enter a complete property address, including city, state and ZIP.', 'field-property-address'); return; }
+        if (!formData.deedOwner) { showStep2ValidationError('Please let us know if you are the current deed owner or titleholder.', 'field-deed-owner'); return; }
+        if ((formData.deedOwner === 'No' || formData.deedOwner === 'Not Sure') && !formData.deedOwnerRelationship.trim()) { showStep2ValidationError('Please tell us your relationship to the property.', 'field-deed-owner'); return; }
+        if (!formData.otherDeedHolder) { showStep2ValidationError('Please let us know if there is anyone else on the deed or title.', 'field-other-deed-holder'); return; }
+        if (formData.otherDeedHolder === 'Yes' && (!formData.otherDeedHolderName.trim() || !formData.otherDeedHolderRelationship)) { showStep2ValidationError('Please add the other deed holder name and relationship.', 'field-other-deed-holder'); return; }
+        if (formData.otherDeedHolder === 'Yes' && formData.otherDeedHolderRelationship === 'Other' && !formData.otherDeedHolderRelationshipOther.trim()) { showStep2ValidationError('Please describe the other deed holder relationship.', 'field-other-deed-holder'); return; }
+        if (!formData.includeAdditionalPerson) { showStep2ValidationError('Please let us know if there is anyone else to include in conversations about the property.', 'field-additional-person'); return; }
+        if (formData.includeAdditionalPerson === 'Yes' && (!formData.additionalPersonName.trim() || !formData.additionalPersonRelationship)) { showStep2ValidationError('Please add the additional person name and relationship.', 'field-additional-person'); return; }
+        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonRelationship === 'Other' && !formData.additionalPersonRelationshipOther.trim()) { showStep2ValidationError('Please describe the additional person relationship.', 'field-additional-person'); return; }
+        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonPhone && !isValidPhone(formData.additionalPersonPhone)) { showStep2ValidationError('Please enter a valid phone number for the additional person.', 'field-additional-person'); return; }
+        if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonEmail && !isValidEmail(formData.additionalPersonEmail)) { showStep2ValidationError('Please enter a valid email address for the additional person.', 'field-additional-person'); return; }
+        if (!formData.timeline) { showStep2ValidationError('Please choose how soon you would want to be done with the property.', 'field-timeline'); return; }
+        if (!formData.priceExpectation.trim()) { showStep2ValidationError('Please enter the cash amount you want to walk away with, or choose I do not know yet.', 'field-price'); return; }
+        if (!formData.readyToDecide) { showStep2ValidationError('Please let us know if you are ready to make a yes or no decision.', 'field-ready-to-decide'); return; }
+        if (formData.situation.length === 0) { showStep2ValidationError('Please select at least one situation that applies.', 'field-situation'); return; }
+        if (formData.situation.includes('Other') && !formData.otherDescription.trim()) { showStep2ValidationError('Please describe your situation since you selected Other.', 'field-other-description'); return; }
+        if (!formData.overallCondition) { showStep2ValidationError('Please select the option that best describes the property today.', 'field-overallCondition'); return; }
+        if (formData.overallCondition === 'Other / Explain' && !formData.overallConditionDetails.trim()) { showStep2ValidationError('Please briefly explain the overall property condition.', 'field-overallCondition'); return; }
+        setErrors({});
+        setSubmitStatus('submitting');
+        const form = document.querySelector('form');
+        const data = new FormData(form);
                         try {
                           const response = await fetch(form.action, {
                             method: 'POST',
