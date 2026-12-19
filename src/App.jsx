@@ -276,6 +276,9 @@ const App = () => {
             .pref-grid-2 { grid-template-columns: repeat(2, 1fr) !important; }
             .best-time-btn { white-space: normal !important; }
             .contact-method-btn { white-space: normal !important; }
+            .bt-daypart { display: none; }
+            .include-yesno { display: flex !important; justify-content: flex-start; }
+            .include-yesno-btn { flex: 0 0 auto; min-width: 100px; }
             .step-btn { font-size: 14px !important; padding: 12px !important; }
             .submit-btn { font-size: 14px !important; padding: 14px !important; }
             .form-section { padding: 20px 20px 40px !important; }
@@ -631,11 +634,11 @@ const App = () => {
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>
                         * Is there anyone else you would like us to include in conversations about the property?
                       </label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                      <div className='include-yesno' style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => {
                           const isSelected = formData.includeAdditionalPerson === opt;
                           return (
-                            <button key={opt} type="button" onClick={() => setFormData({
+                            <button key={opt} type="button" className='include-yesno-btn' onClick={() => setFormData({
                               ...formData,
                               includeAdditionalPerson: isSelected ? '' : opt,
                               additionalPersonName: (!isSelected && opt === 'Yes') ? formData.additionalPersonName : '',
@@ -987,9 +990,11 @@ const App = () => {
                            <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: '1.05fr 1.35fr 1.2fr 0.75fr', gap: 10 }}>
                             {['Morning 9 AM–12 PM', 'Afternoon 12 PM–4 PM', 'Evening 5 PM–8 PM', 'Anytime'].map((opt) => {
                               const isSelected = formData.bestTimeToCall === opt;
+                              const daypart = opt === 'Anytime' ? '' : opt.split(' ')[0] + ' ';
+                              const timeLabel = daypart ? opt.slice(daypart.length) : opt;
                               return (
                                 <button key={opt} type="button" onClick={() => setFormData({ ...formData, bestTimeToCall: isSelected ? '' : opt })} className='pref-btn best-time-btn' style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center', transition: 'all 0.15s' }}>
-                                  {opt}
+                                  {daypart && <span className="bt-daypart">{daypart}</span>}{timeLabel}
                                 </button>
                               );
                             })}
