@@ -99,7 +99,7 @@ const App = () => {
       case 'field-contact-preferences':
         return Boolean(
           formData.preferredContact &&
-          (!['Call', 'Text', 'No Call — Text Only'].includes(formData.preferredContact) || isValidPhone(formData.phone))
+          (!['Call', 'Text', 'Text Only'].includes(formData.preferredContact) || isValidPhone(formData.phone))
         );
       case 'field-roofCondition':
         return formData.roofCondition !== '';
@@ -229,6 +229,7 @@ const App = () => {
           .cta-btn-short { display: none; }
           .cta-btn-full { display: inline; }
           .best-time-btn { white-space: nowrap; }
+          .contact-method-btn { white-space: nowrap; }
 
           /* Keep the primary CTA visible on shorter desktop/laptop screens. */
           @media (min-width: 769px) and (max-height: 800px) {
@@ -274,6 +275,7 @@ const App = () => {
             .contact-pref-helper { font-size: 12px !important; }
             .pref-grid-2 { grid-template-columns: repeat(2, 1fr) !important; }
             .best-time-btn { white-space: normal !important; }
+            .contact-method-btn { white-space: normal !important; }
             .step-btn { font-size: 14px !important; padding: 12px !important; }
             .submit-btn { font-size: 14px !important; padding: 14px !important; }
             .form-section { padding: 20px 20px 40px !important; }
@@ -592,7 +594,7 @@ const App = () => {
                     {/* Q2: another deed/title holder? (Nicole's two-question ownership flow, 2026-12-05) */}
                     <div>
                       <label id="field-other-deed-holder" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Is there anyone else on the deed or title?</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => {
                           const isSelected = formData.otherDeedHolder === opt;
                           return (
@@ -629,7 +631,7 @@ const App = () => {
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>
                         * Is there anyone else you would like us to include in conversations about the property?
                       </label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => {
                           const isSelected = formData.includeAdditionalPerson === opt;
                           return (
@@ -998,10 +1000,10 @@ const App = () => {
                         <div>
                           <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>Preferred Contact Method</label>
                           <div className='pref-grid-2' style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
-                            {['Call', 'Text', 'Email', 'No Call — Text Only'].map((opt) => {
+                            {['Call', 'Text', 'Email', 'Text Only'].map((opt) => {
                               const isSelected = formData.preferredContact === opt;
                               return (
-                                <button key={opt} type="button" onClick={() => setFormData({ ...formData, preferredContact: isSelected ? '' : opt })} className='pref-btn' style={{ padding: '12px 10px', whiteSpace: 'nowrap', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center', transition: 'all 0.15s' }}>
+                                <button key={opt} type="button" onClick={() => setFormData({ ...formData, preferredContact: isSelected ? '' : opt })} className='pref-btn contact-method-btn' style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '2px solid #d0c8b8', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center', transition: 'all 0.15s' }}>
                                   {opt}
                                 </button>
                               );
@@ -1011,7 +1013,7 @@ const App = () => {
 
                       </div>
 
-                        {(formData.preferredContact === 'Call' || formData.preferredContact === 'Text' || formData.preferredContact === 'No Call — Text Only') && (
+                        {(formData.preferredContact === 'Call' || formData.preferredContact === 'Text' || formData.preferredContact === 'Text Only') && (
                           <div style={{ marginTop: 16 }}>
                             <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                               Phone Number <span style={{ color: '#C9A84C', fontSize: 11 }}>(Required for {formData.preferredContact})</span>
@@ -1233,7 +1235,7 @@ const App = () => {
                         if (
                           formData.preferredContact === 'Call' ||
                           formData.preferredContact === 'Text' ||
-                          formData.preferredContact === 'No Call — Text Only'
+                          formData.preferredContact === 'Text Only'
                         ) {
                           if (!formData.phone.trim()) {
                             showStep2ValidationError('Please enter your phone number since you selected ' + formData.preferredContact + ' as your preferred contact method.', 'field-contact-preferences');
