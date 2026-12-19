@@ -85,7 +85,7 @@ const App = () => {
       case 'field-delivery-status':
         return formData.deliveryStatus !== '';
       case 'field-vacant-by-closing':
-        return formData.vacantByClosing !== '';
+        return formData.vacantByClosing !== '' && (formData.vacantByClosing !== 'Other / Explain' || formData.vacantByClosingDetails.trim() !== '');
       case 'field-timeline':
         return formData.timeline !== '';
       case 'field-price':
@@ -116,15 +116,15 @@ const App = () => {
       case 'field-full-name':
         return formData.fullName !== '';
       case 'field-email':
-        return formData.email !== '';
+        return formData.email !== '' && isValidEmail(formData.email);
       case 'field-property-address':
-        return formData.propertyAddress !== '';
+        return formData.propertyAddress !== '' && isCompleteAddress(formData.propertyAddress);
       case 'field-deed-owner':
         return formData.deedOwner !== '';
       case 'field-other-deed-holder':
-        return formData.otherDeedHolder !== '' && (formData.otherDeedHolder !== 'Yes' || (formData.otherDeedHolderName.trim() !== '' && formData.otherDeedHolderRelationship !== ''));
+        return formData.otherDeedHolder !== '' && (formData.otherDeedHolder !== 'Yes' || (formData.otherDeedHolderName.trim() !== '' && formData.otherDeedHolderRelationship !== '' && (formData.otherDeedHolderRelationship !== 'Other' || formData.otherDeedHolderRelationshipOther.trim() !== '')));
       case 'field-additional-person':
-        return formData.includeAdditionalPerson !== '' && (formData.includeAdditionalPerson !== 'Yes' || (formData.additionalPersonName.trim() !== '' && formData.additionalPersonRelationship !== ''));
+        return formData.includeAdditionalPerson !== '' && (formData.includeAdditionalPerson !== 'Yes' || (formData.additionalPersonName.trim() !== '' && formData.additionalPersonRelationship !== '' && (formData.additionalPersonRelationship !== 'Other' || formData.additionalPersonRelationshipOther.trim() !== '') && (!formData.additionalPersonPhone || isValidPhone(formData.additionalPersonPhone)) && (!formData.additionalPersonEmail || isValidEmail(formData.additionalPersonEmail))));
       case 'field-bedrooms':
         return formData.bedrooms !== '' && formData.bathrooms !== '' && formData.squareFootage !== '' && formData.lotSize !== '';
       default:
@@ -147,7 +147,7 @@ const App = () => {
 
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-    const focusable = target.querySelector('input, select, textarea, button');
+    const focusable = target.matches('input, select, textarea') ? target : target.querySelector('input, select, textarea, button');
     if (focusable && typeof focusable.focus === 'function') {
       window.setTimeout(() => focusable.focus({ preventScroll: true }), 350);
     }
@@ -160,6 +160,23 @@ const App = () => {
     window.setTimeout(() => {
       scrollToValidationTarget(targetId);
     }, 50);
+  };
+
+  const fieldErrorStyle = {
+    color: '#8B0000',
+    fontSize: 13,
+    fontWeight: 800,
+    lineHeight: 1.45,
+    margin: '10px 0 0'
+  };
+
+  // Inline copy of the current validation message, rendered at the field the
+  // seller was scrolled to (the floating banner at the bottom shows it too).
+  const renderFieldError = (targetId, styleOverride) => {
+    if (validationTarget !== targetId || !errors.step2 || submitStatus === 'success') return null;
+    return (
+      <p role="alert" style={{ ...fieldErrorStyle, ...styleOverride }}>{errors.step2}</p>
+    );
   };
 
   const selectStyle = {
@@ -572,10 +589,13 @@ const App = () => {
                       <input id="field-full-name" type="text" required placeholder="FULL NAME" className="form-input" value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                       <input type="tel" placeholder="PHONE NUMBER (OPTIONAL)" className="form-input" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                     </div>
+                    {renderFieldError('field-full-name')}
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
                       <input id="field-email" type="email" required placeholder="EMAIL ADDRESS" className="form-input" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                       <input id="field-property-address" type="text" required placeholder="FULL ADDRESS" className="form-input" value={formData.propertyAddress} onChange={(e) => setFormData({ ...formData, propertyAddress: e.target.value })} style={{ background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700 }} />
                     </div>
+                    {renderFieldError('field-email')}
+                    {renderFieldError('field-property-address')}
                     <div>
   <label id="field-deed-owner" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Are you the current deed owner / titleholder?</label>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
@@ -593,6 +613,7 @@ const App = () => {
                           <input type="text" placeholder="WHAT IS YOUR RELATIONSHIP TO THE PROPERTY? (E.G. HEIR, FAMILY MEMBER, POA)" value={formData.deedOwnerRelationship} onChange={(e) => setFormData({ ...formData, deedOwnerRelationship: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }} />
                         </div>
                       )}
+                      {renderFieldError('field-deed-owner')}
                     </div>
 
                     {/* Q2: another deed/title holder? (Nicole's two-question ownership flow, 2026-12-05) */}
@@ -628,6 +649,7 @@ const App = () => {
                           )}
                         </div>
                       )}
+                      {renderFieldError('field-other-deed-holder')}
                     </div>
 
                     {/* Additional Person — required to answer (Nicole, 2026-12-05) */}
@@ -676,6 +698,7 @@ const App = () => {
                           <textarea rows={3} placeholder="ROLE / ANYTHING WE SHOULD KNOW? (OPTIONAL)" value={formData.additionalPersonNotes} onChange={(e) => setFormData({ ...formData, additionalPersonNotes: e.target.value })} style={{ width: '100%', background: '#fff', border: '1px solid #ccc', borderBottom: '2px solid #8B0000', borderRadius: 8, padding: '14px', fontSize: 13, fontFamily: 'inherit', lineHeight: 1.5, boxSizing: 'border-box' }} />
                         </div>
                       )}
+                      {renderFieldError('field-additional-person')}
                     </div>
 
                     <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
@@ -689,6 +712,7 @@ const App = () => {
                         <input type="text" placeholder="SQUARE FOOTAGE" value={formData.squareFootage} onChange={(e) => setFormData({ ...formData, squareFootage: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                         <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                       </div>
+                      {renderFieldError('field-bedrooms')}
 
                     </div>
                   </div>
@@ -710,11 +734,13 @@ const App = () => {
                           );
                         })}
                       </div>
+                      {renderFieldError('field-situation', { color: '#ffb3b3' })}
                     </div>
 
                     {formData.situation.includes('Other') && (
                       <input id="field-other-description" type="text" placeholder="PLEASE DESCRIBE SITUATION..." value={formData.otherDescription} onChange={e => setFormData({...formData, otherDescription: e.target.value})} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 15, fontWeight: 700, boxSizing: 'border-box' }} />
                     )}
+                    {renderFieldError('field-other-description')}
 
                     {/* Property Occupancy */}
                     <div id="field-occupancy" style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 16, padding: '24px 20px', scrollMarginTop: 110 }}>
@@ -779,6 +805,7 @@ const App = () => {
                             </select>
                             <div style={{ position: 'absolute', right: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', fontSize: 20, fontWeight: 900 }}>▼</div>
                           </div>
+                          {renderFieldError('field-vacancy-length')}
                         </div>
                       )}
 
@@ -822,6 +849,7 @@ const App = () => {
                                 <button key={opt} type="button" onClick={() => setFormData({ ...formData, tenantCurrent: formData.tenantCurrent === opt ? '' : opt })} className='pref-btn' style={{ padding: '10px 8px', borderRadius: 8, border: formData.tenantCurrent === opt ? '2px solid #8B0000' : '2px solid #d0c8b8', background: formData.tenantCurrent === opt ? '#8B0000' : '#fff', color: formData.tenantCurrent === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
                               ))}
                             </div>
+                            {renderFieldError('field-tenant-current')}
                           </div>
 
                           <div id="field-delivery-status" style={{ scrollMarginTop: 110 }}>
@@ -831,6 +859,7 @@ const App = () => {
                                 <button key={opt} type="button" onClick={() => setFormData({ ...formData, deliveryStatus: formData.deliveryStatus === opt ? '' : opt })} className='pref-btn' style={{ padding: '10px 8px', borderRadius: 8, border: formData.deliveryStatus === opt ? '2px solid #8B0000' : '2px solid #d0c8b8', background: formData.deliveryStatus === opt ? '#8B0000' : '#fff', color: formData.deliveryStatus === opt ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase' }}>{opt}</button>
                               ))}
                             </div>
+                            {renderFieldError('field-delivery-status')}
                           </div>
                         </div>
                       )}
@@ -869,8 +898,10 @@ const App = () => {
                               />
                             </div>
                           )}
+                          {renderFieldError('field-vacant-by-closing')}
                         </div>
                       )}
+                      {renderFieldError('field-occupancy')}
                     </div>
 
                     {/* Timeline */}
@@ -889,12 +920,14 @@ const App = () => {
                         </select>
                         <div style={{ position: 'absolute', right: 15, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', fontSize: 20, fontWeight: 900 }}>▼</div>
                       </div>
+                      {renderFieldError('field-timeline')}
                     </div>
 
                     {/* Price */}
                     <div id="field-price" style={{ scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What price would you be comfortable accepting?</label>
                       <input type="text" required placeholder="EXAMPLE: $150,000" value={formData.priceExpectation} onChange={(e) => setFormData({ ...formData, priceExpectation: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                      {renderFieldError('field-price')}
                     </div>
 
                     {/* Zach's qualifying question — directly under price (added 2026-12-18, copied from the approved short-form preview) */}
@@ -903,6 +936,7 @@ const App = () => {
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
                         {['Yes', 'No'].map((opt) => { const isSelected = formData.readyToDecide === opt; return (<button key={opt} type="button" onClick={() => setFormData({ ...formData, readyToDecide: isSelected ? '' : opt })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f5', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{opt}</button>); })}
                       </div>
+                      {renderFieldError('field-ready-to-decide')}
                     </div>
 
                     {/* Updates / Renovations REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
@@ -947,6 +981,7 @@ const App = () => {
                                 />
                               </div>
                             )}
+                            {renderFieldError(`field-${r.key}`)}
                           </div>
                         ))}
                       </div>
@@ -967,6 +1002,7 @@ const App = () => {
                         <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Please tell us a little more about the property's condition.</label>
                         <p style={{ fontSize: 12, color: '#555', margin: '0 0 8px', fontWeight: 700, fontStyle: 'italic' }}>A sentence or two is enough.</p>
                         <textarea rows={4} placeholder="Example: Roof leaks near the chimney. Furnace works but A/C does not. Basement gets water after heavy rain. Kitchen and bathrooms are original." value={formData.conditionDetails} onChange={(e) => setFormData({ ...formData, conditionDetails: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontFamily: 'inherit', lineHeight: 1.6, boxSizing: 'border-box' }} />
+                        {renderFieldError('field-condition-details')}
                       </div>
                     )}
 
@@ -1034,6 +1070,7 @@ const App = () => {
                           </div>
                         )}
 
+                      {renderFieldError('field-contact-preferences')}
                     </div>
                     {/* ── END NEW SECTION ── */}
 
@@ -1116,7 +1153,7 @@ const App = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                       <button id="submit-my-property" type="button" onClick={async () => {
                         // One-page form (2026-12-05): the old Step 1 checks run first, in page order.
-                        if (!formData.fullName || !formData.email || !formData.propertyAddress) { showStep2ValidationError('Please fill out your name, email, and property address before submitting.', 'field-full-name'); return; }
+                        if (!formData.fullName || !formData.email || !formData.propertyAddress) { showStep2ValidationError('Please fill out your name, email, and property address before submitting.', !formData.fullName ? 'field-full-name' : !formData.email ? 'field-email' : 'field-property-address'); return; }
                         if (!isCompleteAddress(formData.propertyAddress)) { showStep2ValidationError('Please enter a complete property address including street number, city, state, and zip code. Example: 1234 Main St, Columbus, OH 43215', 'field-property-address'); return; }
                         if (!isValidEmail(formData.email)) { showStep2ValidationError('Please enter a valid email address. Example: name@email.com', 'field-email'); return; }
                         if (!formData.deedOwner) { showStep2ValidationError('Please let us know if you are the current deed owner.', 'field-deed-owner'); return; }
