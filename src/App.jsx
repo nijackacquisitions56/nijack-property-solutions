@@ -19,7 +19,7 @@ const App = () => {
   const [submitStatus, setSubmitStatus] = useState('idle'); // idle | submitting | error
   const [formData, setFormData] = useState({
     fullName: '', phone: '', email: '', propertyAddress: '',
-    situation: [], additionalNotes: '', timeline: '', priceExpectation: '',
+    situation: [], additionalNotes: '', timeline: '', priceExpectation: '', readyToDecide: '',
     smsConsentTransactional: false,
     roofCondition: '', roofConditionDetails: '',
     hvacCondition: '', hvacConditionDetails: '',
@@ -31,8 +31,6 @@ const App = () => {
     animalStatus: '', animalDetails: '',
     bestTimeToCall: '', preferredContact: '', otherDescription: '',
     deedOwner: '', deedOwnerNames: '', deedOwnerRelationship: '', otherDeedHolder: '', otherDeedHolderName: '', otherDeedHolderRelationship: '', otherDeedHolderRelationshipOther: '', includeAdditionalPerson: '', additionalPersonName: '', additionalPersonRelationship: '', additionalPersonRelationshipOther: '', additionalPersonPhone: '', additionalPersonEmail: '', additionalPersonDeedOwner: '', additionalPersonNotes: '', bedrooms: '', bathrooms: '', squareFootage: '', lotSize: '',
-    exteriorMaterial: '', exteriorMaterialDetails: '',
-    garageType: '', garageCondition: '',
     renovationsCompleted: '', renovationTypes: [], renovationDescription: '', renovationWhen: '',
     licensedContractor: '', renovationDocuments: '',
     occupancyStatus: '', vacancyLength: '', leaseStatus: '', monthlyRent: '',
@@ -92,6 +90,8 @@ const App = () => {
         return formData.timeline !== '';
       case 'field-price':
         return formData.priceExpectation.trim() !== '';
+      case 'field-ready-to-decide':
+        return formData.readyToDecide !== '';
       case 'field-livability':
         return formData.livability !== '';
       case 'field-condition-details':
@@ -127,10 +127,6 @@ const App = () => {
         return formData.includeAdditionalPerson !== '' && (formData.includeAdditionalPerson !== 'Yes' || (formData.additionalPersonName.trim() !== '' && formData.additionalPersonRelationship !== ''));
       case 'field-bedrooms':
         return formData.bedrooms !== '' && formData.bathrooms !== '' && formData.squareFootage !== '' && formData.lotSize !== '';
-      case 'field-exterior-material':
-        return formData.exteriorMaterial !== '' && (!['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) || formData.exteriorMaterialDetails.trim() !== '');
-      case 'field-garage':
-        return formData.garageType !== '';
       default:
         return false;
     }
@@ -495,10 +491,6 @@ const App = () => {
 <input type="hidden" name="Bathrooms" value={formData.bathrooms || 'Not provided'} />
 <input type="hidden" name="Square Footage" value={formData.squareFootage || 'Not provided'} />
 <input type="hidden" name="Lot Size" value={formData.lotSize || 'Not provided'} />
-<input type="hidden" name="Main Exterior Material" value={formData.exteriorMaterial || 'Not provided'} />
-<input type="hidden" name="Exterior Material Details" value={formData.exteriorMaterialDetails || 'Not applicable'} />
-<input type="hidden" name="Garage or Carport" value={formData.garageType || 'Not provided'} />
-<input type="hidden" name="Garage or Carport Condition" value={formData.garageCondition || 'Not applicable'} />
 <input type="hidden" name="SMS Consent" value={formData.smsConsentTransactional ? 'Yes — consented to transactional SMS' : 'No'} />
 
 {/* SELLER SITUATION */}
@@ -518,6 +510,7 @@ const App = () => {
 {/* SELLING TERMS */}
 <input type="hidden" name="Desired Selling Timeline" value={formData.timeline || 'Not provided'} />
 <input type="hidden" name="Price Seller Would Accept" value={formData.priceExpectation || 'Not provided'} />
+<input type="hidden" name="Ready to Make a Decision" value={formData.readyToDecide || 'Not provided'} />
 
 {/* RENOVATIONS */}
 
@@ -689,67 +682,6 @@ const App = () => {
                         <input type="text" placeholder="LOT SIZE" value={formData.lotSize} onChange={(e) => setFormData({ ...formData, lotSize: e.target.value })} style={{ background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
                       </div>
 
-                      <label id="field-exterior-material" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What is the main exterior material?</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 10 }}>
-                        {['Brick', 'Vinyl Siding', 'Aluminum Siding', 'Wood Siding', 'Stucco', 'Stone', 'Fiber Cement', 'Mixed Materials', 'Other', 'Not Sure'].map((opt) => {
-                          const isSelected = formData.exteriorMaterial === opt;
-                          return (
-                            <button key={opt} type="button" onClick={() => setFormData({ ...formData, exteriorMaterial: isSelected ? '' : opt, exteriorMaterialDetails: (!isSelected && ['Mixed Materials', 'Other'].includes(opt)) ? formData.exteriorMaterialDetails : '' })} style={{ padding: '11px 9px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4 }}>
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) && (
-                        <div style={{ marginTop: 14 }}>
-                          <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>Please describe the exterior materials.</label>
-                          <input
-                            type="text"
-                            placeholder="Example: Brick front with vinyl siding, stone and stucco, or another exterior finish."
-                            value={formData.exteriorMaterialDetails}
-                            onChange={(e) => setFormData({ ...formData, exteriorMaterialDetails: e.target.value })}
-                            style={{ width: '100%', background: '#fff', border: '1px solid #ccc', borderBottom: '2px solid #8B0000', borderRadius: 8, padding: '14px', fontSize: 14, fontWeight: 700, boxSizing: 'border-box' }}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={{ background: '#f8f6f2', border: '1px solid #e0d8c8', borderRadius: 12, padding: '18px 20px' }}>
-                      <label id="field-garage" style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 10, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* Does the property have a garage or carport?</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
-                        {['No', '1-Car Attached Garage', '2-Car Attached Garage', '3+ Car Attached Garage', '1-Car Detached Garage', '2-Car Detached Garage', '3+ Car Detached Garage', 'Carport', 'Garage and Carport', 'Not Sure'].map((opt) => {
-                          const isSelected = formData.garageType === opt;
-                          return (
-                            <button
-                              key={opt}
-                              type="button"
-                              onClick={() => setFormData({
-                                ...formData,
-                                garageType: isSelected ? '' : opt,
-                                garageCondition: (isSelected || opt === 'No' || opt === 'Not Sure') ? '' : formData.garageCondition
-                              })}
-                              style={{ padding: '11px 9px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#fff', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.4 }}
-                            >
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {formData.garageType && !['No', 'Not Sure'].includes(formData.garageType) && (
-                        <div style={{ marginTop: 14 }}>
-                          <label style={{ display: 'block', fontWeight: 800, color: '#1a1a1a', marginBottom: 6, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                            Anything we should know about its condition? <span style={{ color: '#777', fontWeight: 700 }}>(Optional)</span>
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Example: Garage door does not work, roof leaks, structure needs repair, or it is in good condition."
-                            value={formData.garageCondition}
-                            onChange={(e) => setFormData({ ...formData, garageCondition: e.target.value })}
-                            style={{ width: '100%', background: '#fff', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 13, fontWeight: 700, boxSizing: 'border-box' }}
-                          />
-                        </div>
-                      )}
                     </div>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -955,6 +887,14 @@ const App = () => {
                     <div id="field-price" style={{ scrollMarginTop: 110 }}>
                       <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 0.5, fontStyle: 'italic' }}>* What price would you be comfortable accepting?</label>
                       <input type="text" required placeholder="EXAMPLE: $150,000" value={formData.priceExpectation} onChange={(e) => setFormData({ ...formData, priceExpectation: e.target.value })} style={{ width: '100%', background: '#f5f5f3', border: 'none', borderBottom: '2px solid #8B0000', padding: '14px', fontSize: 14, fontWeight: 700 }} />
+                    </div>
+
+                    {/* Zach's qualifying question — directly under price (added 2026-12-18, copied from the approved short-form preview) */}
+                    <div id="field-ready-to-decide" style={{ scrollMarginTop: 110 }}>
+                      <label style={{ display: 'block', fontWeight: 900, color: '#1a1a1a', marginBottom: 6, textTransform: 'uppercase', fontSize: 12, letterSpacing: 1 }}>* If the numbers work, are you ready to make a yes or no decision?</label>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(120px, 1fr))', gap: 10 }}>
+                        {['Yes', 'No'].map((opt) => { const isSelected = formData.readyToDecide === opt; return (<button key={opt} type="button" onClick={() => setFormData({ ...formData, readyToDecide: isSelected ? '' : opt })} style={{ padding: '12px 10px', borderRadius: 8, border: isSelected ? '2px solid #8B0000' : '1px solid #ccc', background: isSelected ? '#8B0000' : '#f5f5f5', color: isSelected ? '#fff' : '#555', fontWeight: 800, cursor: 'pointer', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>{opt}</button>); })}
+                      </div>
                     </div>
 
                     {/* Updates / Renovations REMOVED 2026-12-05 — moved to the situation Jotforms (her decision). */}
@@ -1179,9 +1119,6 @@ const App = () => {
                         if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonPhone && !isValidPhone(formData.additionalPersonPhone)) { showStep2ValidationError('Please enter a valid phone number for the additional person, or leave it blank.', 'field-additional-person'); return; }
                         if (formData.includeAdditionalPerson === 'Yes' && formData.additionalPersonEmail && !isValidEmail(formData.additionalPersonEmail)) { showStep2ValidationError('Please enter a valid email address for the additional person, or leave it blank.', 'field-additional-person'); return; }
                         if (!formData.bedrooms || !formData.bathrooms || !formData.squareFootage || !formData.lotSize) { showStep2ValidationError('Please fill out bedrooms, bathrooms, square footage, and lot size.', 'field-bedrooms'); return; }
-                        if (!formData.exteriorMaterial) { showStep2ValidationError('Please select the main exterior material. “Not sure” is acceptable.', 'field-exterior-material'); return; }
-                        if (['Mixed Materials', 'Other'].includes(formData.exteriorMaterial) && !formData.exteriorMaterialDetails.trim()) { showStep2ValidationError('Please briefly describe the exterior materials.', 'field-exterior-material'); return; }
-                        if (!formData.garageType) { showStep2ValidationError('Please let us know whether the property has a garage or carport.', 'field-garage'); return; }
                         if (formData.situation.length === 0) { showStep2ValidationError('Please select at least one situation before submitting.', 'field-situation'); return; }
                         if (formData.situation.includes('Other') && (!formData.otherDescription || formData.otherDescription.trim() === '')) {
                           showStep2ValidationError('Please describe your situation since you selected "Other".', 'field-other-description');
@@ -1226,6 +1163,10 @@ const App = () => {
                         }
                         if (!formData.priceExpectation || formData.priceExpectation.trim() === '') {
                           showStep2ValidationError('Please enter a price you would be comfortable accepting.', 'field-price');
+                          return;
+                        }
+                        if (!formData.readyToDecide) {
+                          showStep2ValidationError('Please let us know if you are ready to make a yes or no decision.', 'field-ready-to-decide');
                           return;
                         }
 
